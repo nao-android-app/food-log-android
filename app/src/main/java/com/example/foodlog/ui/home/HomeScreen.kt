@@ -13,7 +13,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.foodlog.R
 import com.example.foodlog.ui.theme.FoodLogTheme
 import com.example.foodlog.ui.theme.spacing
 
@@ -28,7 +30,7 @@ fun HomeScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "Food Log"
+                        text = stringResource(R.string.home_title)
                     )
                 }
             )

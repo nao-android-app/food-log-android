@@ -9,6 +9,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.example.foodlog.R
 import com.example.foodlog.model.FoodLogUiModel
 import com.example.foodlog.ui.theme.spacing
 
@@ -18,7 +22,11 @@ fun FoodLogItem(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics {
+                contentDescription = "${foodLog.storeName}の記録"
+            }
     ) {
         Column(
             modifier = Modifier.padding(MaterialTheme.spacing.lg),
@@ -35,22 +43,12 @@ fun FoodLogItem(
                 style = MaterialTheme.typography.bodyMedium
             )
             Text(
-                text = buildRatingText(foodLog.rating),
+                text = stringResource(
+                    R.string.food_log_rating,
+                    foodLog.rating
+                ),
                 style = MaterialTheme.typography.bodyMedium
             )
-        }
-    }
-}
-
-private fun buildRatingText(
-    rating: Int
-): String {
-    return buildString {
-        repeat(rating) {
-            append("★")
-        }
-        repeat(5 - rating) {
-            append("☆")
         }
     }
 }

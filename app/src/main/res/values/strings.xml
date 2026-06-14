@@ -1,3 +1,6 @@
 <resources>
     <string name="app_name">Food Log</string>
+    <string name="home_title">Food Log</string>
+    <string name="food_log_store_name">店舗名</string>
+    <string name="food_log_rating">評価 %1$d / 5</string>
 </resources>
