@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +40,10 @@ fun HomeScreen(
             )
         }
     ) { innerPadding ->
+        var query by remember {
+            mutableStateOf("")
+        }
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -47,6 +55,15 @@ fun HomeScreen(
                 MaterialTheme.spacing.md
             )
         ) {
+            item {
+                FoodLogSearchBar(
+                    query = query,
+                    onQueryChange = {
+                        query = it
+                    }
+                )
+            }
+
             items(
                 items = previewFoodLogs,
                 key = { it.id }
