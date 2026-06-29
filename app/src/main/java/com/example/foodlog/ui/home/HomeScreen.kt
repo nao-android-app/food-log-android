@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.foodlog.R
+import com.example.foodlog.model.FoodLogUiModel
 import com.example.foodlog.ui.theme.FoodLogTheme
 import com.example.foodlog.ui.theme.spacing
 
@@ -43,6 +44,12 @@ fun HomeScreen(
         var query by remember {
             mutableStateOf("")
         }
+        val filteredFoodLogs = remember(query) {
+            filterFoodLogs(
+                previewFoodLogs,
+                query
+            )
+        }
 
         LazyColumn(
             modifier = Modifier
@@ -64,15 +71,40 @@ fun HomeScreen(
                 )
             }
 
-            items(
-                items = previewFoodLogs,
-                key = { it.id }
-            ) { item ->
-                FoodLogItem(
-                    foodLog = item
-                )
+            if (filteredFoodLogs.isEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(R.string.no_search_result),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+            } else {
+                items(
+                    items = filteredFoodLogs,
+                    key = { it.id }
+                ) { item ->
+                    FoodLogItem(
+                        foodLog = item
+                    )
+                }
             }
         }
+    }
+}
+
+private fun filterFoodLogs(
+    foodLogs: List<FoodLogUiModel>,
+    query: String
+): List<FoodLogUiModel> {
+    if (query.isBlank()) {
+        return foodLogs
+    }
+
+    return foodLogs.filter {
+        it.storeName.contains(
+            query,
+            ignoreCase = true
+        )
     }
 }
 
