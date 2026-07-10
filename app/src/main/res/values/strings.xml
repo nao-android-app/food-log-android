@@ -22,4 +22,6 @@
     <string name="memo">メモ</string>
     <string name="memo_placeholder">メモを入力</string>
     <string name="save">保存</string>
+
+    <string name="add_food_log">店舗を追加</string>
 </resources>
