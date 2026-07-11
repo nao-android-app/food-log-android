@@ -31,6 +31,7 @@ import com.example.foodlog.ui.theme.spacing
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
+    onAddClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -46,7 +47,7 @@ fun HomeScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { }
+                onClick = onAddClick
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
@@ -128,6 +129,8 @@ private fun filterFoodLogs(
 @Composable
 private fun HomeScreenPreview() {
     FoodLogTheme {
-        HomeScreen()
+        HomeScreen(
+            onAddClick = {}
+        )
     }
 }

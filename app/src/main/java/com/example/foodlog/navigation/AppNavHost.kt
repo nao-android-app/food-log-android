@@ -18,7 +18,13 @@ fun AppNavHost() {
         composable(
             route = Screen.Home.route
         ) {
-            HomeScreen()
+            HomeScreen(
+                onAddClick = {
+                    navController.navigate(
+                        Screen.Add.route
+                    )
+                }
+            )
         }
 
         composable(
