@@ -1,11 +1,11 @@
-package com.example.foodlog.navigation
+package com.nao.foodlog.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.foodlog.ui.add.AddScreen
-import com.example.foodlog.ui.home.HomeScreen
+import com.nao.foodlog.ui.add.AddScreen
+import com.nao.foodlog.ui.home.HomeScreen
 
 @Composable
 fun AppNavHost() {

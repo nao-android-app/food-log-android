@@ -1,4 +1,4 @@
-package com.example.foodlog.ui.theme
+package com.nao.foodlog.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

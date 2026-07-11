@@ -1,4 +1,4 @@
-package com.example.foodlog.ui.add
+package com.nao.foodlog.ui.add
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,14 +11,18 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.foodlog.R
-import com.example.foodlog.ui.component.CommonOutlinedTextField
-import com.example.foodlog.ui.theme.FoodLogTheme
-import com.example.foodlog.ui.theme.spacing
+import com.nao.foodlog.R
+import com.nao.foodlog.ui.component.CommonOutlinedTextField
+import com.nao.foodlog.ui.theme.FoodLogTheme
+import com.nao.foodlog.ui.theme.spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

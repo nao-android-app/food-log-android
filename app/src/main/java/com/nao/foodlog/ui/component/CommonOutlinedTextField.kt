@@ -1,4 +1,4 @@
-package com.example.foodlog.ui.component
+package com.nao.foodlog.ui.component
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme

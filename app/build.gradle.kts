@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.foodlog"
+    namespace = "com.nao.foodlog"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -12,7 +12,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.foodlog"
+        applicationId = "com.nao.foodlog"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

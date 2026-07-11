@@ -1,6 +1,6 @@
-package com.example.foodlog.ui.home
+package com.nao.foodlog.ui.home
 
-import com.example.foodlog.model.FoodLogUiModel
+import com.nao.foodlog.model.FoodLogUiModel
 
 internal val previewFoodLogs = listOf(
     FoodLogUiModel(
