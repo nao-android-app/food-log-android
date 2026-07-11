@@ -1,4 +1,4 @@
-package com.example.foodlog.navigation
+package com.nao.foodlog.navigation
 
 sealed class Screen(
     val route: String

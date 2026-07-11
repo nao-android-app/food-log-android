@@ -1,4 +1,4 @@
-package com.example.foodlog.ui.home
+package com.nao.foodlog.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,9 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.example.foodlog.R
-import com.example.foodlog.model.FoodLogUiModel
-import com.example.foodlog.ui.theme.spacing
+import com.nao.foodlog.R
+import com.nao.foodlog.model.FoodLogUiModel
+import com.nao.foodlog.ui.theme.spacing
 
 @Composable
 fun FoodLogItem(

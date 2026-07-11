@@ -1,4 +1,4 @@
-package com.example.foodlog
+package com.nao.foodlog
 
 import org.junit.Test
 

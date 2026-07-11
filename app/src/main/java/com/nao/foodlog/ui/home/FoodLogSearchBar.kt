@@ -1,4 +1,4 @@
-package com.example.foodlog.ui.home
+package com.nao.foodlog.ui.home
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import com.example.foodlog.R
+import com.nao.foodlog.R
 
 @Composable
 fun FoodLogSearchBar(
