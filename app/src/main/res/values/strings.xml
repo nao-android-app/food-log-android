@@ -1,10 +1,27 @@
 <resources>
+    <!-- App -->
     <string name="app_name">Food Log</string>
 
+    <!-- HomeScreen -->
     <string name="home_title">Food Log</string>
     <string name="food_log_rating">評価 %1$d / 5</string>
 
+    <!-- SearchBar -->
     <string name="search_hint">店舗名で検索</string>
     <string name="search_content_description">店舗検索</string>
     <string name="no_search_result">該当する店舗がありません</string>
+
+    <!-- AddScreen -->
+    <string name="add_title">店舗を追加</string>
+    <string name="store_name">店舗名</string>
+    <string name="store_name_placeholder">例：スターバックス 渋谷店</string>
+    <string name="visit_date">訪問日</string>
+    <string name="visit_date_placeholder">2026/06/29</string>
+    <string name="rating">評価</string>
+    <string name="rating_placeholder">1～5</string>
+    <string name="memo">メモ</string>
+    <string name="memo_placeholder">メモを入力</string>
+    <string name="save">保存</string>
+
+    <string name="add_food_log">店舗を追加</string>
 </resources>
