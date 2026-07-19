@@ -1,5 +1,6 @@
 package com.nao.foodlog.ui.component
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -14,7 +15,10 @@ fun CommonOutlinedTextField(
     label: String,
     modifier: Modifier = Modifier,
     placeholder: String = "",
-    minLines: Int = 1
+    trailingIcon: @Composable (() -> Unit)? = null,
+    readOnly: Boolean = false,
+    minLines: Int = 1,
+    interactionSource: MutableInteractionSource? = null
 ) {
     OutlinedTextField(
         value = value,
@@ -34,6 +38,9 @@ fun CommonOutlinedTextField(
                 )
             }
         },
-        minLines = minLines
+        trailingIcon = trailingIcon,
+        readOnly = readOnly,
+        minLines = minLines,
+        interactionSource = interactionSource
     )
 }
