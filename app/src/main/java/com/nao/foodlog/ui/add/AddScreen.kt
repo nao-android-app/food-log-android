@@ -23,6 +23,9 @@ import com.nao.foodlog.R
 import com.nao.foodlog.ui.component.CommonOutlinedTextField
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.spacing
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,7 +33,8 @@ fun AddScreen(
     modifier: Modifier = Modifier
 ) {
     var storeName by remember { mutableStateOf("") }
-    var visitDate by remember { mutableStateOf("") }
+    var selectedDate by remember { mutableStateOf<Long?>(null) }
+    val visitDate = selectedDate?.let(::formatDate).orEmpty()
     var rating by remember { mutableStateOf("") }
     var memo by remember { mutableStateOf("") }
 
@@ -62,11 +66,9 @@ fun AddScreen(
                 placeholder = stringResource(R.string.store_name_placeholder)
             )
 
-            CommonOutlinedTextField(
-                value = visitDate,
-                onValueChange = { visitDate = it },
-                label = stringResource(R.string.visit_date),
-                placeholder = stringResource(R.string.visit_date_placeholder)
+            VisitDateField(
+                visitDate = visitDate,
+                onDateSelected = { selectedDate = it }
             )
 
             CommonOutlinedTextField(
@@ -94,6 +96,13 @@ fun AddScreen(
             }
         }
     }
+}
+
+private fun formatDate(millis: Long): String {
+    return Instant.ofEpochMilli(millis)
+        .atZone(ZoneId.systemDefault())
+        .toLocalDate()
+        .format(DateTimeFormatter.ofPattern("yyyy/MM/dd"))
 }
 
 @Preview(showBackground = true)
