@@ -13,6 +13,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -34,9 +35,10 @@ fun AddScreen(
 ) {
     var storeName by remember { mutableStateOf("") }
     var selectedDate by remember { mutableStateOf<Long?>(null) }
-    val visitDate = selectedDate?.let(::formatDate).orEmpty()
-    var rating by remember { mutableStateOf("") }
+    var rating by remember { mutableIntStateOf(0) }
     var memo by remember { mutableStateOf("") }
+
+    val visitDate = selectedDate?.let(::formatDate).orEmpty()
 
     Scaffold(
         modifier = modifier,
@@ -55,9 +57,7 @@ fun AddScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(MaterialTheme.spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(
-                MaterialTheme.spacing.md
-            )
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)
         ) {
             CommonOutlinedTextField(
                 value = storeName,
@@ -71,11 +71,9 @@ fun AddScreen(
                 onDateSelected = { selectedDate = it }
             )
 
-            CommonOutlinedTextField(
-                value = rating,
-                onValueChange = { rating = it },
-                label = stringResource(R.string.rating),
-                placeholder = stringResource(R.string.rating_placeholder)
+            RatingField(
+                rating = rating,
+                onRatingChanged = { rating = it }
             )
 
             CommonOutlinedTextField(
