@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.nao.foodlog.ui.add.AddScreen
+import com.nao.foodlog.ui.add.AddRoute
 import com.nao.foodlog.ui.home.HomeScreen
 
 @Composable
@@ -30,7 +30,7 @@ fun AppNavHost() {
         composable(
             route = Screen.Add.route
         ) {
-            AddScreen()
+            AddRoute()
         }
     }
 }

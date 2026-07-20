@@ -13,32 +13,44 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nao.foodlog.R
 import com.nao.foodlog.ui.component.CommonOutlinedTextField
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.spacing
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+
+@Composable
+fun AddRoute(
+    modifier: Modifier = Modifier,
+    viewModel: AddViewModel = viewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    AddScreen(
+        modifier = modifier,
+        uiState = uiState,
+        onStoreNameChanged = viewModel::updateStoreName,
+        onVisitDateChanged = viewModel::updateVisitDate,
+        onRatingChanged = viewModel::updateRating,
+        onMemoChanged = viewModel::updateMemo
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddScreen(
+    uiState: AddUiState,
+    onStoreNameChanged: (String) -> Unit,
+    onVisitDateChanged: (Long?) -> Unit,
+    onRatingChanged: (Int) -> Unit,
+    onMemoChanged: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var storeName by remember { mutableStateOf("") }
-    var selectedDate by remember { mutableStateOf<Long?>(null) }
-    var rating by remember { mutableIntStateOf(0) }
-    var memo by remember { mutableStateOf("") }
-
-    val visitDate = selectedDate?.let(::formatDate).orEmpty()
+    val visitDate = uiState.selectedDate?.let(::formatDate).orEmpty()
 
     Scaffold(
         modifier = modifier,
@@ -60,25 +72,25 @@ fun AddScreen(
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)
         ) {
             CommonOutlinedTextField(
-                value = storeName,
-                onValueChange = { storeName = it },
+                value = uiState.storeName,
+                onValueChange = onStoreNameChanged,
                 label = stringResource(R.string.store_name),
                 placeholder = stringResource(R.string.store_name_placeholder)
             )
 
             VisitDateField(
                 visitDate = visitDate,
-                onDateSelected = { selectedDate = it }
+                onDateSelected = onVisitDateChanged
             )
 
             RatingField(
-                rating = rating,
-                onRatingChanged = { rating = it }
+                rating = uiState.rating,
+                onRatingChanged = onRatingChanged
             )
 
             CommonOutlinedTextField(
-                value = memo,
-                onValueChange = { memo = it },
+                value = uiState.memo,
+                onValueChange = onMemoChanged,
                 label = stringResource(R.string.memo),
                 placeholder = stringResource(R.string.memo_placeholder),
                 minLines = 4
@@ -96,17 +108,21 @@ fun AddScreen(
     }
 }
 
-private fun formatDate(millis: Long): String {
-    return Instant.ofEpochMilli(millis)
-        .atZone(ZoneId.systemDefault())
-        .toLocalDate()
-        .format(DateTimeFormatter.ofPattern("yyyy/MM/dd"))
-}
-
 @Preview(showBackground = true)
 @Composable
 private fun AddScreenPreview() {
     FoodLogTheme {
-        AddScreen()
+        AddScreen(
+            uiState = AddUiState(
+                storeName = "カフェ青空",
+                selectedDate = System.currentTimeMillis(),
+                rating = 4,
+                memo = "テラス席からの眺めが良い。フライドポテトが揚げたてでおいしかった。"
+            ),
+            onStoreNameChanged = {},
+            onVisitDateChanged = {},
+            onRatingChanged = {},
+            onMemoChanged = {}
+        )
     }
 }
