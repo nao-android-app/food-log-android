@@ -13,7 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.nao.foodlog.R
-import com.nao.foodlog.model.FoodLogUiModel
+import com.nao.foodlog.data.local.entity.FoodLogUiModel
 import com.nao.foodlog.ui.theme.spacing
 
 @Composable
