@@ -1,11 +1,17 @@
 package com.nao.foodlog.ui.add
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.nao.foodlog.data.local.FoodLogRepository
+import com.nao.foodlog.data.local.entity.FoodLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-class AddViewModel : ViewModel() {
+class AddViewModel(
+    private val repository: FoodLogRepository
+) : ViewModel() {
     private val _uiState = MutableStateFlow(AddUiState())
     val uiState = _uiState.asStateFlow()
 
@@ -30,6 +36,21 @@ class AddViewModel : ViewModel() {
     fun updateMemo(value: String) {
         _uiState.update {
             it.copy(memo = value)
+        }
+    }
+
+    fun saveFoodLog() {
+        val state = uiState.value
+
+        viewModelScope.launch {
+            repository.insert(
+                FoodLog(
+                    storeName = state.storeName,
+                    visitDate = state.selectedDate ?: 0,
+                    rating = state.rating,
+                    memo = state.memo
+                )
+            )
         }
     }
 }

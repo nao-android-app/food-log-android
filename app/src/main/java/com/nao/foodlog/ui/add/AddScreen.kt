@@ -13,21 +13,29 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nao.foodlog.R
+import com.nao.foodlog.data.local.AppDatabase
+import com.nao.foodlog.data.local.FoodLogRepository
 import com.nao.foodlog.ui.component.CommonOutlinedTextField
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.spacing
 
 @Composable
 fun AddRoute(
-    modifier: Modifier = Modifier,
-    viewModel: AddViewModel = viewModel()
+    modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val database = remember { AppDatabase.getDatabase(context) }
+    val repository = remember { FoodLogRepository(database.foodLogDao()) }
+
+    val viewModel: AddViewModel = viewModel(factory = AddViewModelFactory(repository))
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     AddScreen(
@@ -36,7 +44,8 @@ fun AddRoute(
         onStoreNameChanged = viewModel::updateStoreName,
         onVisitDateChanged = viewModel::updateVisitDate,
         onRatingChanged = viewModel::updateRating,
-        onMemoChanged = viewModel::updateMemo
+        onMemoChanged = viewModel::updateMemo,
+        onSaveClick = viewModel::saveFoodLog
     )
 }
 
@@ -48,6 +57,7 @@ fun AddScreen(
     onVisitDateChanged: (Long?) -> Unit,
     onRatingChanged: (Int) -> Unit,
     onMemoChanged: (String) -> Unit,
+    onSaveClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val visitDate = uiState.selectedDate?.let(::formatDate).orEmpty()
@@ -98,7 +108,7 @@ fun AddScreen(
 
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                onClick = {}
+                onClick = onSaveClick
             ) {
                 Text(
                     stringResource(R.string.save)
@@ -122,7 +132,8 @@ private fun AddScreenPreview() {
             onStoreNameChanged = {},
             onVisitDateChanged = {},
             onRatingChanged = {},
-            onMemoChanged = {}
+            onMemoChanged = {},
+            onSaveClick = {}
         )
     }
 }
