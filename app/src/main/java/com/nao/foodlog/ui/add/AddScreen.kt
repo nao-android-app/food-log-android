@@ -22,7 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nao.foodlog.R
 import com.nao.foodlog.data.local.AppDatabase
-import com.nao.foodlog.data.local.FoodLogRepository
+import com.nao.foodlog.data.repository.FoodLogRepository
 import com.nao.foodlog.ui.component.CommonOutlinedTextField
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.spacing

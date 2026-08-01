@@ -2,7 +2,7 @@ package com.nao.foodlog.ui.add
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.nao.foodlog.data.local.FoodLogRepository
+import com.nao.foodlog.data.repository.FoodLogRepository
 
 class AddViewModelFactory(
     private val repository: FoodLogRepository
