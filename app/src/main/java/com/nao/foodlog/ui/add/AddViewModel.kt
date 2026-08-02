@@ -2,8 +2,8 @@ package com.nao.foodlog.ui.add
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nao.foodlog.data.local.FoodLogRepository
 import com.nao.foodlog.data.local.entity.FoodLog
+import com.nao.foodlog.data.repository.FoodLogRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update

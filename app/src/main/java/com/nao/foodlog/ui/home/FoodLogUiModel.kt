@@ -1,4 +1,4 @@
-package com.nao.foodlog.data.local.entity
+package com.nao.foodlog.ui.home
 
 data class FoodLogUiModel(
     val id: Long,

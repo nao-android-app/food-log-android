@@ -1,7 +1,5 @@
 package com.nao.foodlog.ui.home
 
-import com.nao.foodlog.data.local.entity.FoodLogUiModel
-
 internal val previewFoodLogs = listOf(
     FoodLogUiModel(
         id = 1,
