@@ -26,6 +26,7 @@ import com.nao.foodlog.data.repository.FoodLogRepository
 import com.nao.foodlog.ui.component.CommonOutlinedTextField
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.spacing
+import com.nao.foodlog.ui.util.formatDate
 
 @Composable
 fun AddRoute(

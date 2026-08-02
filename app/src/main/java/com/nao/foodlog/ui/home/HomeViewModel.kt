@@ -13,7 +13,9 @@ class HomeViewModel(
     val uiState = repository
         .getAll()
         .map { foodLogs ->
-            HomeUiState(foodLogs = foodLogs)
+            HomeUiState(
+                foodLogs = foodLogs.map { it.toUiModel() }
+            )
         }
         .stateIn(
             scope = viewModelScope,
