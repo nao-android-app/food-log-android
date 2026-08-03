@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nao.foodlog.data.local.entity.FoodLog
 import com.nao.foodlog.data.repository.FoodLogRepository
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -14,6 +16,9 @@ class AddViewModel(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AddUiState())
     val uiState = _uiState.asStateFlow()
+
+    private val _events = MutableSharedFlow<AddEvent>()
+    val events = _events.asSharedFlow()
 
     fun updateStoreName(value: String) {
         _uiState.update {
@@ -51,6 +56,8 @@ class AddViewModel(
                     memo = state.memo
                 )
             )
+
+            _events.emit(AddEvent.Saved)
         }
     }
 }

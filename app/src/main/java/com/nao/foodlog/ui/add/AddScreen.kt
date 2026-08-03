@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -30,6 +31,7 @@ import com.nao.foodlog.ui.util.formatDate
 
 @Composable
 fun AddRoute(
+    onSaved: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -38,6 +40,14 @@ fun AddRoute(
 
     val viewModel: AddViewModel = viewModel(factory = AddViewModelFactory(repository))
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                AddEvent.Saved -> onSaved()
+            }
+        }
+    }
 
     AddScreen(
         modifier = modifier,
