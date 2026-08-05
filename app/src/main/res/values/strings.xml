@@ -4,7 +4,6 @@
 
     <!-- HomeScreen -->
     <string name="home_title">Food Log</string>
-    <string name="food_log_rating">評価 %1$d / 5</string>
     <string name="add_food_log">店舗を追加</string>
 
     <!-- SearchBar -->
