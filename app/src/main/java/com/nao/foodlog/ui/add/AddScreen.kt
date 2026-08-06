@@ -1,10 +1,14 @@
 package com.nao.foodlog.ui.add
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -19,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nao.foodlog.R
@@ -83,47 +88,59 @@ fun AddScreen(
                     )
                 }
             )
-        }
+        },
+        contentWindowInsets = WindowInsets(0)
     ) { innerPadding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(MaterialTheme.spacing.lg),
+                .imePadding()
+                .padding(innerPadding),
+            contentPadding = PaddingValues(MaterialTheme.spacing.lg),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)
         ) {
-            CommonOutlinedTextField(
-                value = uiState.storeName,
-                onValueChange = onStoreNameChanged,
-                label = stringResource(R.string.store_name),
-                placeholder = stringResource(R.string.store_name_placeholder)
-            )
-
-            VisitDateField(
-                visitDate = visitDate,
-                onDateSelected = onVisitDateChanged
-            )
-
-            RatingField(
-                rating = uiState.rating,
-                onRatingChanged = onRatingChanged
-            )
-
-            CommonOutlinedTextField(
-                value = uiState.memo,
-                onValueChange = onMemoChanged,
-                label = stringResource(R.string.memo),
-                placeholder = stringResource(R.string.memo_placeholder),
-                minLines = 4
-            )
-
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onSaveClick
-            ) {
-                Text(
-                    stringResource(R.string.save)
+            item {
+                CommonOutlinedTextField(
+                    value = uiState.storeName,
+                    onValueChange = onStoreNameChanged,
+                    label = stringResource(R.string.store_name),
+                    placeholder = stringResource(R.string.store_name_placeholder)
                 )
+            }
+
+            item {
+                VisitDateField(
+                    visitDate = visitDate,
+                    onDateSelected = onVisitDateChanged
+                )
+            }
+
+            item {
+                RatingField(
+                    rating = uiState.rating,
+                    onRatingChanged = onRatingChanged
+                )
+            }
+
+            item {
+                CommonOutlinedTextField(
+                    modifier = Modifier.height(250.dp),
+                    value = uiState.memo,
+                    onValueChange = onMemoChanged,
+                    label = stringResource(R.string.memo),
+                    placeholder = stringResource(R.string.memo_placeholder),
+                )
+            }
+
+            item {
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onSaveClick
+                ) {
+                    Text(
+                        stringResource(R.string.save)
+                    )
+                }
             }
         }
     }
