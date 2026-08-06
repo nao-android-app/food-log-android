@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -93,7 +93,7 @@ fun HomeScreen(
                 )
             }
         },
-        contentWindowInsets = WindowInsets(0)
+        contentWindowInsets = WindowInsets.safeDrawing
     ) { innerPadding ->
         var query by remember {
             mutableStateOf("")
@@ -111,7 +111,6 @@ fun HomeScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .imePadding()
                 .padding(innerPadding),
             contentPadding = PaddingValues(
                 MaterialTheme.spacing.lg
