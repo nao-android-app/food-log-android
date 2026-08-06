@@ -6,6 +6,10 @@
     <string name="home_title">Food Log</string>
     <string name="add_food_log">店舗を追加</string>
 
+    <!-- EmptyState -->
+    <string name="empty_state_title">まだ記録がありません</string>
+    <string name="empty_state_message">＋ボタンをタップして行ったお店を登録しましょう</string>
+
     <!-- SearchBar -->
     <string name="search_hint">店舗名で検索</string>
     <string name="search_content_description">店舗検索</string>

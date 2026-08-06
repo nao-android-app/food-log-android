@@ -9,6 +9,7 @@ data class Spacing(
     val sm: Dp = 8.dp,
     val md: Dp = 12.dp,
     val lg: Dp = 16.dp,
+    val xl: Dp = 24.dp
 )
 
 val LocalSpacing = staticCompositionLocalOf { Spacing() }

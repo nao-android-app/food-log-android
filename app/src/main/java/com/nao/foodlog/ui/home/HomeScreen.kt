@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -119,31 +120,53 @@ fun HomeScreen(
                 MaterialTheme.spacing.md
             )
         ) {
-            item {
-                FoodLogSearchBar(
-                    query = query,
-                    onQueryChange = {
-                        query = it
-                    }
-                )
+            if (uiState.foodLogs.isNotEmpty()) {
+                item {
+                    FoodLogSearchBar(
+                        query = query,
+                        onQueryChange = {
+                            query = it
+                        }
+                    )
+                }
             }
 
-            if (filteredFoodLogs.isEmpty()) {
-                item {
-                    Text(
-                        text = stringResource(R.string.no_search_result),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                }
-            } else {
-                items(
-                    items = filteredFoodLogs,
-                    key = { it.id }
-                ) { item ->
-                    FoodLogItem(
-                        foodLog = item
-                    )
-                }
+            foodLogContent(
+                uiState = uiState,
+                filteredFoodLogs = filteredFoodLogs
+            )
+        }
+    }
+}
+
+private fun LazyListScope.foodLogContent(
+    uiState: HomeUiState,
+    filteredFoodLogs: List<FoodLogUiModel>
+) {
+    when {
+        uiState.foodLogs.isEmpty() -> {
+            item {
+                EmptyState(
+                    modifier = Modifier.fillParentMaxSize()
+                )
+            }
+        }
+
+        filteredFoodLogs.isEmpty() -> {
+            item {
+                Text(
+                    text = stringResource(R.string.no_search_result),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+        }
+
+        else -> {
+            items(
+                items = filteredFoodLogs,
+                key = { it.id }
+            ) {
+                FoodLogItem(it)
             }
         }
     }
@@ -172,6 +195,19 @@ private fun HomeScreenPreview() {
         HomeScreen(
             uiState = HomeUiState(
                 foodLogs = previewFoodLogs
+            ),
+            onAddClick = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun HomeScreenEmptyPreview() {
+    FoodLogTheme {
+        HomeScreen(
+            uiState = HomeUiState(
+                foodLogs = emptyList()
             ),
             onAddClick = {}
         )
