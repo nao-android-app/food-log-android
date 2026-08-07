@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nao.foodlog.R
@@ -113,7 +114,10 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
             contentPadding = PaddingValues(
-                MaterialTheme.spacing.lg
+                start = MaterialTheme.spacing.lg,
+                top = MaterialTheme.spacing.lg,
+                end = MaterialTheme.spacing.lg,
+                bottom = 96.dp
             ),
             verticalArrangement = Arrangement.spacedBy(
                 MaterialTheme.spacing.md
