@@ -13,4 +13,7 @@ class FoodLogRepository(
 
     fun getAll(): Flow<List<FoodLog>> =
         foodLogDao.getAll()
+
+    fun search(query: String): Flow<List<FoodLog>> =
+        foodLogDao.search(query)
 }
