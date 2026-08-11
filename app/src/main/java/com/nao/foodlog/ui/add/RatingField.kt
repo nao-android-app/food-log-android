@@ -70,10 +70,7 @@ private fun RatingFieldPreview() {
     FoodLogTheme {
         RatingField(
             rating = 3,
-            onRatingChanged = {},
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(MaterialTheme.spacing.lg),
+            onRatingChanged = {}
         )
     }
 }

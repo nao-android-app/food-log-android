@@ -24,7 +24,9 @@ fun AppNavHost() {
         }
 
         composable(route = Screen.Add.route) {
-            AddRoute()
+            AddRoute(
+                onSaved = { navController.popBackStack() }
+            )
         }
     }
 }

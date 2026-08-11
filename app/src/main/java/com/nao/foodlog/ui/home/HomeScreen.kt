@@ -2,9 +2,12 @@ package com.nao.foodlog.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -24,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nao.foodlog.R
@@ -89,7 +93,8 @@ fun HomeScreen(
                     )
                 )
             }
-        }
+        },
+        contentWindowInsets = WindowInsets.safeDrawing
     ) { innerPadding ->
         var query by remember {
             mutableStateOf("")
@@ -109,37 +114,62 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
             contentPadding = PaddingValues(
-                MaterialTheme.spacing.lg
+                start = MaterialTheme.spacing.lg,
+                top = MaterialTheme.spacing.lg,
+                end = MaterialTheme.spacing.lg,
+                bottom = 96.dp
             ),
             verticalArrangement = Arrangement.spacedBy(
                 MaterialTheme.spacing.md
             )
         ) {
-            item {
-                FoodLogSearchBar(
-                    query = query,
-                    onQueryChange = {
-                        query = it
-                    }
-                )
+            if (uiState.foodLogs.isNotEmpty()) {
+                item {
+                    FoodLogSearchBar(
+                        query = query,
+                        onQueryChange = {
+                            query = it
+                        }
+                    )
+                }
             }
 
-            if (filteredFoodLogs.isEmpty()) {
-                item {
-                    Text(
-                        text = stringResource(R.string.no_search_result),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                }
-            } else {
-                items(
-                    items = filteredFoodLogs,
-                    key = { it.id }
-                ) { item ->
-                    FoodLogItem(
-                        foodLog = item
-                    )
-                }
+            foodLogContent(
+                uiState = uiState,
+                filteredFoodLogs = filteredFoodLogs
+            )
+        }
+    }
+}
+
+private fun LazyListScope.foodLogContent(
+    uiState: HomeUiState,
+    filteredFoodLogs: List<FoodLogUiModel>
+) {
+    when {
+        uiState.foodLogs.isEmpty() -> {
+            item {
+                EmptyState(
+                    modifier = Modifier.fillParentMaxSize()
+                )
+            }
+        }
+
+        filteredFoodLogs.isEmpty() -> {
+            item {
+                Text(
+                    text = stringResource(R.string.no_search_result),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+        }
+
+        else -> {
+            items(
+                items = filteredFoodLogs,
+                key = { it.id }
+            ) {
+                FoodLogItem(it)
             }
         }
     }
@@ -168,6 +198,19 @@ private fun HomeScreenPreview() {
         HomeScreen(
             uiState = HomeUiState(
                 foodLogs = previewFoodLogs
+            ),
+            onAddClick = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun HomeScreenEmptyPreview() {
+    FoodLogTheme {
+        HomeScreen(
+            uiState = HomeUiState(
+                foodLogs = emptyList()
             ),
             onAddClick = {}
         )

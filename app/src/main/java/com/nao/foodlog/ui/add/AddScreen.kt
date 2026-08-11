@@ -1,10 +1,14 @@
 package com.nao.foodlog.ui.add
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -12,12 +16,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nao.foodlog.R
@@ -30,6 +36,7 @@ import com.nao.foodlog.ui.util.formatDate
 
 @Composable
 fun AddRoute(
+    onSaved: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -38,6 +45,14 @@ fun AddRoute(
 
     val viewModel: AddViewModel = viewModel(factory = AddViewModelFactory(repository))
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                AddEvent.Saved -> onSaved()
+            }
+        }
+    }
 
     AddScreen(
         modifier = modifier,
@@ -73,47 +88,58 @@ fun AddScreen(
                     )
                 }
             )
-        }
+        },
+        contentWindowInsets = WindowInsets.safeDrawing
     ) { innerPadding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(MaterialTheme.spacing.lg),
+                .padding(innerPadding),
+            contentPadding = PaddingValues(MaterialTheme.spacing.lg),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)
         ) {
-            CommonOutlinedTextField(
-                value = uiState.storeName,
-                onValueChange = onStoreNameChanged,
-                label = stringResource(R.string.store_name),
-                placeholder = stringResource(R.string.store_name_placeholder)
-            )
-
-            VisitDateField(
-                visitDate = visitDate,
-                onDateSelected = onVisitDateChanged
-            )
-
-            RatingField(
-                rating = uiState.rating,
-                onRatingChanged = onRatingChanged
-            )
-
-            CommonOutlinedTextField(
-                value = uiState.memo,
-                onValueChange = onMemoChanged,
-                label = stringResource(R.string.memo),
-                placeholder = stringResource(R.string.memo_placeholder),
-                minLines = 4
-            )
-
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onSaveClick
-            ) {
-                Text(
-                    stringResource(R.string.save)
+            item {
+                CommonOutlinedTextField(
+                    value = uiState.storeName,
+                    onValueChange = onStoreNameChanged,
+                    label = stringResource(R.string.store_name),
+                    placeholder = stringResource(R.string.store_name_placeholder)
                 )
+            }
+
+            item {
+                VisitDateField(
+                    visitDate = visitDate,
+                    onDateSelected = onVisitDateChanged
+                )
+            }
+
+            item {
+                RatingField(
+                    rating = uiState.rating,
+                    onRatingChanged = onRatingChanged
+                )
+            }
+
+            item {
+                CommonOutlinedTextField(
+                    modifier = Modifier.height(250.dp),
+                    value = uiState.memo,
+                    onValueChange = onMemoChanged,
+                    label = stringResource(R.string.memo),
+                    placeholder = stringResource(R.string.memo_placeholder),
+                )
+            }
+
+            item {
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onSaveClick
+                ) {
+                    Text(
+                        stringResource(R.string.save)
+                    )
+                }
             }
         }
     }
