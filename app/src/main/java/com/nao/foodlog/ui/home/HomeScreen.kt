@@ -22,10 +22,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,6 +62,7 @@ fun HomeRoute(
     HomeScreen(
         uiState = uiState,
         onAddClick = onAddClick,
+        onQueryChange = viewModel::updateQuery,
         modifier = modifier
     )
 }
@@ -69,6 +72,7 @@ fun HomeRoute(
 fun HomeScreen(
     uiState: HomeUiState,
     onAddClick: () -> Unit,
+    onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -96,19 +100,11 @@ fun HomeScreen(
         },
         contentWindowInsets = WindowInsets.safeDrawing
     ) { innerPadding ->
-        var query by remember {
-            mutableStateOf("")
-        }
-        val filteredFoodLogs = remember(
-            uiState.foodLogs,
-            query
+        var searchValue by rememberSaveable(
+            stateSaver = TextFieldValue.Saver
         ) {
-            filterFoodLogs(
-                foodLogs = uiState.foodLogs,
-                query = query
-            )
+            mutableStateOf(TextFieldValue())
         }
-
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -123,31 +119,30 @@ fun HomeScreen(
                 MaterialTheme.spacing.md
             )
         ) {
-            if (uiState.foodLogs.isNotEmpty()) {
+            if (!uiState.isEmptyState) {
                 item {
                     FoodLogSearchBar(
-                        query = query,
-                        onQueryChange = {
-                            query = it
+                        value = searchValue,
+                        onValueChange = { value ->
+                            searchValue = value
+                            onQueryChange(value.text)
                         }
                     )
                 }
             }
 
             foodLogContent(
-                uiState = uiState,
-                filteredFoodLogs = filteredFoodLogs
+                uiState = uiState
             )
         }
     }
 }
 
 private fun LazyListScope.foodLogContent(
-    uiState: HomeUiState,
-    filteredFoodLogs: List<FoodLogUiModel>
+    uiState: HomeUiState
 ) {
     when {
-        uiState.foodLogs.isEmpty() -> {
+        uiState.isEmptyState -> {
             item {
                 EmptyState(
                     modifier = Modifier.fillParentMaxSize()
@@ -155,7 +150,7 @@ private fun LazyListScope.foodLogContent(
             }
         }
 
-        filteredFoodLogs.isEmpty() -> {
+        uiState.foodLogs.isEmpty() -> {
             item {
                 Text(
                     text = stringResource(R.string.no_search_result),
@@ -166,28 +161,12 @@ private fun LazyListScope.foodLogContent(
 
         else -> {
             items(
-                items = filteredFoodLogs,
+                items = uiState.foodLogs,
                 key = { it.id }
             ) {
                 FoodLogItem(it)
             }
         }
-    }
-}
-
-private fun filterFoodLogs(
-    foodLogs: List<FoodLogUiModel>,
-    query: String
-): List<FoodLogUiModel> {
-    if (query.isBlank()) {
-        return foodLogs
-    }
-
-    return foodLogs.filter {
-        it.storeName.contains(
-            query,
-            ignoreCase = true
-        )
     }
 }
 
@@ -199,7 +178,8 @@ private fun HomeScreenPreview() {
             uiState = HomeUiState(
                 foodLogs = previewFoodLogs
             ),
-            onAddClick = {}
+            onAddClick = {},
+            onQueryChange = {}
         )
     }
 }
@@ -212,7 +192,8 @@ private fun HomeScreenEmptyPreview() {
             uiState = HomeUiState(
                 foodLogs = emptyList()
             ),
-            onAddClick = {}
+            onAddClick = {},
+            onQueryChange = {}
         )
     }
 }
