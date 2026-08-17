@@ -10,15 +10,28 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.LocalDate
 
 class AddViewModel(
-    private val repository: FoodLogRepository
+    private val repository: FoodLogRepository,
+    clock: Clock = Clock.systemDefaultZone()
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(AddUiState())
+    private val _uiState = MutableStateFlow(
+        AddUiState(
+            selectedDate = currentDateMillis(clock)
+        )
+    )
     val uiState = _uiState.asStateFlow()
 
     private val _events = MutableSharedFlow<AddEvent>()
     val events = _events.asSharedFlow()
+
+    private fun currentDateMillis(clock: Clock): Long =
+        LocalDate.now(clock)
+            .atStartOfDay(clock.zone)
+            .toInstant()
+            .toEpochMilli()
 
     fun updateStoreName(value: String) {
         _uiState.update {
@@ -45,13 +58,21 @@ class AddViewModel(
     }
 
     fun saveFoodLog() {
-        val state = uiState.value
+        _uiState.update {
+            it.copy(showValidationError = true)
+        }
 
+        val state = uiState.value
+        if (state.storeNameError) {
+            return
+        }
+
+        val selectedDate = state.selectedDate ?: return
         viewModelScope.launch {
             repository.insert(
                 FoodLog(
                     storeName = state.storeName,
-                    visitDate = state.selectedDate ?: 0,
+                    visitDate = selectedDate,
                     rating = state.rating,
                     memo = state.memo
                 )

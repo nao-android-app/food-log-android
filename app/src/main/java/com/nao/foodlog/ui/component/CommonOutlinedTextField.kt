@@ -12,11 +12,13 @@ import androidx.compose.ui.Modifier
 fun CommonOutlinedTextField(
     value: String,
     onValueChange: (String) -> Unit,
-    label: String,
     modifier: Modifier = Modifier,
+    readOnly: Boolean = false,
+    label: String,
     placeholder: String = "",
     trailingIcon: @Composable (() -> Unit)? = null,
-    readOnly: Boolean = false,
+    supportingText: String? = null,
+    isError: Boolean = false,
     minLines: Int = 1,
     interactionSource: MutableInteractionSource? = null
 ) {
@@ -40,6 +42,15 @@ fun CommonOutlinedTextField(
         },
         trailingIcon = trailingIcon,
         readOnly = readOnly,
+        supportingText = {
+            if (!supportingText.isNullOrBlank()) {
+                Text(
+                    text = supportingText,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        },
+        isError = isError,
         minLines = minLines,
         interactionSource = interactionSource
     )

@@ -103,7 +103,13 @@ fun AddScreen(
                     value = uiState.storeName,
                     onValueChange = onStoreNameChanged,
                     label = stringResource(R.string.store_name),
-                    placeholder = stringResource(R.string.store_name_placeholder)
+                    placeholder = stringResource(R.string.store_name_placeholder),
+                    isError = uiState.storeNameError,
+                    supportingText = if (uiState.storeNameError) {
+                        stringResource(R.string.store_name_required)
+                    } else {
+                        null
+                    }
                 )
             }
 
@@ -155,6 +161,23 @@ private fun AddScreenPreview() {
                 selectedDate = System.currentTimeMillis(),
                 rating = 4,
                 memo = "テラス席からの眺めが良い。フライドポテトが揚げたてでおいしかった。"
+            ),
+            onStoreNameChanged = {},
+            onVisitDateChanged = {},
+            onRatingChanged = {},
+            onMemoChanged = {},
+            onSaveClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AddScreenValidationErrorPreview() {
+    FoodLogTheme {
+        AddScreen(
+            uiState = AddUiState(
+                showValidationError = true
             ),
             onStoreNameChanged = {},
             onVisitDateChanged = {},
