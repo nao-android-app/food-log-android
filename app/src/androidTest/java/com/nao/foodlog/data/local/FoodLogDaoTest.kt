@@ -1,0 +1,100 @@
+package com.nao.foodlog.data.local
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.nao.foodlog.data.local.entity.FoodLog
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class FoodLogDaoTest {
+
+    private lateinit var database: AppDatabase
+    private lateinit var dao: FoodLogDao
+
+    @Before
+    fun setup() {
+        database = Room.inMemoryDatabaseBuilder(
+            ApplicationProvider.getApplicationContext(),
+            AppDatabase::class.java
+        ).build()
+
+        dao = database.foodLogDao()
+    }
+
+    @After
+    fun tearDown() {
+        database.close()
+    }
+
+    @Test
+    fun search_returnsMatchingFoodLogs() = runTest {
+        dao.insert(
+            FoodLog(
+                storeName = "カフェ青空",
+                visitDate = 1L,
+                rating = 4,
+                memo = ""
+            )
+        )
+        dao.insert(
+            FoodLog(
+                storeName = "喫茶こもれび",
+                visitDate = 2L,
+                rating = 3,
+                memo = ""
+            )
+        )
+
+        val result = dao.search("青空").first()
+
+        assertEquals(1, result.size)
+        assertEquals("カフェ青空", result.first().storeName)
+    }
+
+    @Test
+    fun search_returnsEmptyList_whenNoFoodLogMatches() = runTest {
+        dao.insert(
+            FoodLog(
+                storeName = "喫茶こもれび",
+                visitDate = 1L,
+                rating = 4,
+                memo = ""
+            )
+        )
+
+        val result = dao.search("ラーメン").first()
+
+        assertEquals(emptyList<FoodLog>(), result)
+    }
+
+    @Test
+    fun search_returnsAllFoodLogs_whenQueryIsEmpty() = runTest {
+        dao.insert(
+            FoodLog(
+                storeName = "カフェ青空",
+                visitDate = 1L,
+                rating = 4,
+                memo = ""
+            )
+        )
+        dao.insert(
+            FoodLog(
+                storeName = "喫茶こもれび",
+                visitDate = 2L,
+                rating = 3,
+                memo = ""
+            )
+        )
+
+        val result = dao.search("").first()
+
+        assertEquals(2, result.size)
+    }
+}

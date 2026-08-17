@@ -19,4 +19,14 @@ interface FoodLogDao {
         """
     )
     fun getAll(): Flow<List<FoodLog>>
+
+    @Query(
+        """
+        SELECT *
+        FROM food_logs
+        WHERE storeName LIKE '%' || :query || '%'
+        ORDER BY visitDate DESC
+        """
+    )
+    fun search(query: String): Flow<List<FoodLog>>
 }
