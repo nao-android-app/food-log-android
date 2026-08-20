@@ -17,8 +17,11 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +44,8 @@ import com.nao.foodlog.ui.theme.spacing
 @Composable
 fun HomeRoute(
     onAddClick: () -> Unit,
+    showSavedSnackbar: Boolean,
+    onSnackbarShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -63,6 +68,8 @@ fun HomeRoute(
         uiState = uiState,
         onAddClick = onAddClick,
         onQueryChange = viewModel::updateQuery,
+        showSavedSnackbar = showSavedSnackbar,
+        onSnackbarShown = onSnackbarShown,
         modifier = modifier
     )
 }
@@ -73,17 +80,26 @@ fun HomeScreen(
     uiState: HomeUiState,
     onAddClick: () -> Unit,
     onQueryChange: (String) -> Unit,
+    showSavedSnackbar: Boolean,
+    onSnackbarShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val savedMessage = stringResource(R.string.food_log_saved)
+    LaunchedEffect(showSavedSnackbar) {
+        if (showSavedSnackbar) {
+            snackbarHostState.showSnackbar(message = savedMessage)
+            onSnackbarShown()
+        }
+    }
     Scaffold(
         modifier = modifier,
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
+        },
         topBar = {
             CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.home_title)
-                    )
-                }
+                title = { Text(text = stringResource(R.string.home_title)) }
             )
         },
         floatingActionButton = {
@@ -179,7 +195,9 @@ private fun HomeScreenPreview() {
                 foodLogs = previewFoodLogs
             ),
             onAddClick = {},
-            onQueryChange = {}
+            onQueryChange = {},
+            showSavedSnackbar = false,
+            onSnackbarShown = {}
         )
     }
 }
@@ -193,7 +211,9 @@ private fun HomeScreenEmptyPreview() {
                 foodLogs = emptyList()
             ),
             onAddClick = {},
-            onQueryChange = {}
+            onQueryChange = {},
+            showSavedSnackbar = false,
+            onSnackbarShown = {}
         )
     }
 }

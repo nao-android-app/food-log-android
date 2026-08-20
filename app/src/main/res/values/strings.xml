@@ -28,4 +28,5 @@
     <string name="memo_placeholder">メモを入力</string>
     <string name="save">保存</string>
     <string name="saving">保存中…</string>
+    <string name="food_log_saved">店舗を登録しました</string>
 </resources>

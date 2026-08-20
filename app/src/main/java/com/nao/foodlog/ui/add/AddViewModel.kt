@@ -1,5 +1,6 @@
 package com.nao.foodlog.ui.add
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nao.foodlog.data.local.entity.FoodLog
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
+import kotlin.coroutines.cancellation.CancellationException
 
 class AddViewModel(
     private val repository: FoodLogRepository,
@@ -57,6 +59,12 @@ class AddViewModel(
         }
     }
 
+    private fun updateSaving(value: Boolean) {
+        _uiState.update {
+            it.copy(isSaving = value)
+        }
+    }
+
     fun saveFoodLog() {
         _uiState.update {
             it.copy(showValidationError = true)
@@ -68,20 +76,29 @@ class AddViewModel(
         }
 
         val selectedDate = state.selectedDate ?: return
-        _uiState.update {
-            it.copy(isSaving = true)
-        }
+        updateSaving(true)
         viewModelScope.launch {
-            repository.insert(
-                FoodLog(
-                    storeName = state.storeName,
-                    visitDate = selectedDate,
-                    rating = state.rating,
-                    memo = state.memo
+            try {
+                repository.insert(
+                    FoodLog(
+                        storeName = state.storeName,
+                        visitDate = selectedDate,
+                        rating = state.rating,
+                        memo = state.memo
+                    )
                 )
-            )
-
-            _events.emit(AddEvent.Saved)
+                _events.emit(AddEvent.Saved)
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to save food log", e)
+                if (e is CancellationException) {
+                    throw e
+                }
+                updateSaving(false)
+            }
         }
+    }
+
+    companion object {
+        private const val TAG = "AddViewModel"
     }
 }
