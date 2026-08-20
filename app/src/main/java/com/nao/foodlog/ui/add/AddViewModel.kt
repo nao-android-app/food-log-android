@@ -63,11 +63,14 @@ class AddViewModel(
         }
 
         val state = uiState.value
-        if (state.storeNameError) {
+        if (state.storeNameError || state.isSaving) {
             return
         }
 
         val selectedDate = state.selectedDate ?: return
+        _uiState.update {
+            it.copy(isSaving = true)
+        }
         viewModelScope.launch {
             repository.insert(
                 FoodLog(

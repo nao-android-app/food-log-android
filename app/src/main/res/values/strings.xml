@@ -27,4 +27,5 @@
     <string name="memo">メモ</string>
     <string name="memo_placeholder">メモを入力</string>
     <string name="save">保存</string>
+    <string name="saving">保存中…</string>
 </resources>

@@ -5,7 +5,8 @@ data class AddUiState(
     val selectedDate: Long? = null,
     val rating: Int = 0,
     val memo: String = "",
-    val showValidationError: Boolean = false
+    val showValidationError: Boolean = false,
+    val isSaving: Boolean = false
 ) {
     val storeNameError: Boolean
         get() = showValidationError && storeName.isBlank()

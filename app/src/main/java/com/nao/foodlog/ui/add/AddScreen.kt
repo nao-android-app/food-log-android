@@ -140,10 +140,17 @@ fun AddScreen(
             item {
                 Button(
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = onSaveClick
+                    onClick = onSaveClick,
+                    enabled = !uiState.isSaving
                 ) {
                     Text(
-                        stringResource(R.string.save)
+                        stringResource(
+                            if (uiState.isSaving) {
+                                R.string.saving
+                            } else {
+                                R.string.save
+                            }
+                        )
                     )
                 }
             }
@@ -178,6 +185,27 @@ private fun AddScreenValidationErrorPreview() {
         AddScreen(
             uiState = AddUiState(
                 showValidationError = true
+            ),
+            onStoreNameChanged = {},
+            onVisitDateChanged = {},
+            onRatingChanged = {},
+            onMemoChanged = {},
+            onSaveClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AddScreenSavingPreview() {
+    FoodLogTheme {
+        AddScreen(
+            uiState = AddUiState(
+                storeName = "小麦と酵母のパン工房 麦の穂",
+                selectedDate = System.currentTimeMillis(),
+                rating = 3,
+                memo = "惣菜系のパンが豊富。バゲットは12時焼き上がり。",
+                isSaving = true
             ),
             onStoreNameChanged = {},
             onVisitDateChanged = {},
