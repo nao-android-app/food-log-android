@@ -1,6 +1,5 @@
 package com.nao.foodlog.ui.add
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nao.foodlog.data.local.entity.FoodLog
@@ -89,16 +88,12 @@ class AddViewModel(
                 )
                 _events.emit(AddEvent.Saved)
             } catch (e: Exception) {
-                Log.e(TAG, "Failed to save food log", e)
                 if (e is CancellationException) {
                     throw e
                 }
                 updateSaving(false)
+                _events.emit(AddEvent.SaveFailed)
             }
         }
-    }
-
-    companion object {
-        private const val TAG = "AddViewModel"
     }
 }

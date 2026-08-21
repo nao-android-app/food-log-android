@@ -14,6 +14,8 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,10 +48,16 @@ fun AddRoute(
     val viewModel: AddViewModel = viewModel(factory = AddViewModelFactory(repository))
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val saveFailedMessage = stringResource(R.string.food_log_save_failed)
+    
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
                 AddEvent.Saved -> onSaved()
+                AddEvent.SaveFailed -> {
+                    snackbarHostState.showSnackbar(message = saveFailedMessage)
+                }
             }
         }
     }
@@ -61,7 +69,8 @@ fun AddRoute(
         onVisitDateChanged = viewModel::updateVisitDate,
         onRatingChanged = viewModel::updateRating,
         onMemoChanged = viewModel::updateMemo,
-        onSaveClick = viewModel::saveFoodLog
+        onSaveClick = viewModel::saveFoodLog,
+        snackbarHostState = snackbarHostState
     )
 }
 
@@ -74,6 +83,7 @@ fun AddScreen(
     onRatingChanged: (Int) -> Unit,
     onMemoChanged: (String) -> Unit,
     onSaveClick: () -> Unit,
+    snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier
 ) {
     val visitDate = uiState.selectedDate?.let(::formatDate).orEmpty()
@@ -88,6 +98,9 @@ fun AddScreen(
                     )
                 }
             )
+        },
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
         },
         contentWindowInsets = WindowInsets.safeDrawing
     ) { innerPadding ->
@@ -173,7 +186,8 @@ private fun AddScreenPreview() {
             onVisitDateChanged = {},
             onRatingChanged = {},
             onMemoChanged = {},
-            onSaveClick = {}
+            onSaveClick = {},
+            snackbarHostState = SnackbarHostState()
         )
     }
 }
@@ -190,7 +204,8 @@ private fun AddScreenValidationErrorPreview() {
             onVisitDateChanged = {},
             onRatingChanged = {},
             onMemoChanged = {},
-            onSaveClick = {}
+            onSaveClick = {},
+            snackbarHostState = SnackbarHostState()
         )
     }
 }
@@ -211,7 +226,8 @@ private fun AddScreenSavingPreview() {
             onVisitDateChanged = {},
             onRatingChanged = {},
             onMemoChanged = {},
-            onSaveClick = {}
+            onSaveClick = {},
+            snackbarHostState = SnackbarHostState()
         )
     }
 }
