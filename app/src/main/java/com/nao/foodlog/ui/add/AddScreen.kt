@@ -30,7 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nao.foodlog.R
 import com.nao.foodlog.data.local.AppDatabase
-import com.nao.foodlog.data.repository.FoodLogRepository
+import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
 import com.nao.foodlog.ui.component.CommonOutlinedTextField
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.spacing
@@ -43,7 +43,7 @@ fun AddRoute(
 ) {
     val context = LocalContext.current
     val database = remember { AppDatabase.getDatabase(context) }
-    val repository = remember { FoodLogRepository(database.foodLogDao()) }
+    val repository = remember { FoodLogRepositoryImpl(database.foodLogDao()) }
 
     val viewModel: AddViewModel = viewModel(factory = AddViewModelFactory(repository))
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
