@@ -16,6 +16,8 @@ import kotlin.coroutines.cancellation.CancellationException
 
 class AddViewModel(
     private val repository: FoodLogRepository,
+    // テスト時に日時を設定可能にするため、
+    // 現在日時を直接取得する代わりにClockを注入する
     clock: Clock = Clock.systemDefaultZone()
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
