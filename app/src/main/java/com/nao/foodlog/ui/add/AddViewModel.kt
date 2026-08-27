@@ -10,15 +10,31 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.LocalDate
+import kotlin.coroutines.cancellation.CancellationException
 
 class AddViewModel(
-    private val repository: FoodLogRepository
+    private val repository: FoodLogRepository,
+    // テスト時に日時を設定可能にするため、
+    // 現在日時を直接取得する代わりにClockを注入する
+    clock: Clock = Clock.systemDefaultZone()
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(AddUiState())
+    private val _uiState = MutableStateFlow(
+        AddUiState(
+            selectedDate = currentDateMillis(clock)
+        )
+    )
     val uiState = _uiState.asStateFlow()
 
     private val _events = MutableSharedFlow<AddEvent>()
     val events = _events.asSharedFlow()
+
+    private fun currentDateMillis(clock: Clock): Long =
+        LocalDate.now(clock)
+            .atStartOfDay(clock.zone)
+            .toInstant()
+            .toEpochMilli()
 
     fun updateStoreName(value: String) {
         _uiState.update {
@@ -44,20 +60,42 @@ class AddViewModel(
         }
     }
 
+    private fun updateSaving(value: Boolean) {
+        _uiState.update {
+            it.copy(isSaving = value)
+        }
+    }
+
     fun saveFoodLog() {
+        _uiState.update {
+            it.copy(showValidationError = true)
+        }
+
         val state = uiState.value
+        if (state.storeNameError || state.isSaving) {
+            return
+        }
 
+        val selectedDate = state.selectedDate ?: return
+        updateSaving(true)
         viewModelScope.launch {
-            repository.insert(
-                FoodLog(
-                    storeName = state.storeName,
-                    visitDate = state.selectedDate ?: 0,
-                    rating = state.rating,
-                    memo = state.memo
+            try {
+                repository.insert(
+                    FoodLog(
+                        storeName = state.storeName,
+                        visitDate = selectedDate,
+                        rating = state.rating,
+                        memo = state.memo
+                    )
                 )
-            )
-
-            _events.emit(AddEvent.Saved)
+                _events.emit(AddEvent.Saved)
+            } catch (e: Exception) {
+                if (e is CancellationException) {
+                    throw e
+                }
+                updateSaving(false)
+                _events.emit(AddEvent.SaveFailed)
+            }
         }
     }
 }

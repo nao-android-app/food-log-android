@@ -3,9 +3,11 @@ package com.nao.foodlog.ui.add
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.nao.foodlog.data.repository.FoodLogRepository
+import java.time.Clock
 
 class AddViewModelFactory(
-    private val repository: FoodLogRepository
+    private val repository: FoodLogRepository,
+    private val clock: Clock = Clock.systemDefaultZone()
 ) : ViewModelProvider.Factory {
 
     override fun <T : ViewModel> create(
@@ -13,7 +15,10 @@ class AddViewModelFactory(
     ): T {
         if (modelClass.isAssignableFrom(AddViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return AddViewModel(repository) as T
+            return AddViewModel(
+                repository = repository,
+                clock = clock
+            ) as T
         }
 
         throw IllegalArgumentException("Unknown ViewModel")

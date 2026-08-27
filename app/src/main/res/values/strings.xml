@@ -17,8 +17,9 @@
 
     <!-- AddScreen -->
     <string name="add_title">店舗を追加</string>
-    <string name="store_name">店舗名</string>
-    <string name="store_name_placeholder">例：スターバックス 渋谷店</string>
+    <string name="store_name">店舗名（必須）</string>
+    <string name="store_name_placeholder">例：メトロコーヒー 新宿店</string>
+    <string name="store_name_required">店舗名を入力してください</string>
     <string name="visit_date">訪問日</string>
     <string name="cancel">キャンセル</string>
     <string name="rating">評価</string>
@@ -26,4 +27,7 @@
     <string name="memo">メモ</string>
     <string name="memo_placeholder">メモを入力</string>
     <string name="save">保存</string>
+    <string name="saving">保存中…</string>
+    <string name="food_log_saved">店舗を登録しました</string>
+    <string name="food_log_save_failed">保存に失敗しました</string>
 </resources>

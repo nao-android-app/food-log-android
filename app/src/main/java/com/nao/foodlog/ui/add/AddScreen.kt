@@ -14,6 +14,8 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,7 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nao.foodlog.R
 import com.nao.foodlog.data.local.AppDatabase
-import com.nao.foodlog.data.repository.FoodLogRepository
+import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
 import com.nao.foodlog.ui.component.CommonOutlinedTextField
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.spacing
@@ -41,15 +43,21 @@ fun AddRoute(
 ) {
     val context = LocalContext.current
     val database = remember { AppDatabase.getDatabase(context) }
-    val repository = remember { FoodLogRepository(database.foodLogDao()) }
+    val repository = remember { FoodLogRepositoryImpl(database.foodLogDao()) }
 
     val viewModel: AddViewModel = viewModel(factory = AddViewModelFactory(repository))
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val saveFailedMessage = stringResource(R.string.food_log_save_failed)
+    
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
                 AddEvent.Saved -> onSaved()
+                AddEvent.SaveFailed -> {
+                    snackbarHostState.showSnackbar(message = saveFailedMessage)
+                }
             }
         }
     }
@@ -61,7 +69,8 @@ fun AddRoute(
         onVisitDateChanged = viewModel::updateVisitDate,
         onRatingChanged = viewModel::updateRating,
         onMemoChanged = viewModel::updateMemo,
-        onSaveClick = viewModel::saveFoodLog
+        onSaveClick = viewModel::saveFoodLog,
+        snackbarHostState = snackbarHostState
     )
 }
 
@@ -74,6 +83,7 @@ fun AddScreen(
     onRatingChanged: (Int) -> Unit,
     onMemoChanged: (String) -> Unit,
     onSaveClick: () -> Unit,
+    snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier
 ) {
     val visitDate = uiState.selectedDate?.let(::formatDate).orEmpty()
@@ -89,6 +99,9 @@ fun AddScreen(
                 }
             )
         },
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
+        },
         contentWindowInsets = WindowInsets.safeDrawing
     ) { innerPadding ->
         LazyColumn(
@@ -103,7 +116,13 @@ fun AddScreen(
                     value = uiState.storeName,
                     onValueChange = onStoreNameChanged,
                     label = stringResource(R.string.store_name),
-                    placeholder = stringResource(R.string.store_name_placeholder)
+                    placeholder = stringResource(R.string.store_name_placeholder),
+                    isError = uiState.storeNameError,
+                    supportingText = if (uiState.storeNameError) {
+                        stringResource(R.string.store_name_required)
+                    } else {
+                        null
+                    }
                 )
             }
 
@@ -134,10 +153,17 @@ fun AddScreen(
             item {
                 Button(
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = onSaveClick
+                    onClick = onSaveClick,
+                    enabled = !uiState.isSaving
                 ) {
                     Text(
-                        stringResource(R.string.save)
+                        stringResource(
+                            if (uiState.isSaving) {
+                                R.string.saving
+                            } else {
+                                R.string.save
+                            }
+                        )
                     )
                 }
             }
@@ -160,7 +186,48 @@ private fun AddScreenPreview() {
             onVisitDateChanged = {},
             onRatingChanged = {},
             onMemoChanged = {},
-            onSaveClick = {}
+            onSaveClick = {},
+            snackbarHostState = SnackbarHostState()
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AddScreenValidationErrorPreview() {
+    FoodLogTheme {
+        AddScreen(
+            uiState = AddUiState(
+                showValidationError = true
+            ),
+            onStoreNameChanged = {},
+            onVisitDateChanged = {},
+            onRatingChanged = {},
+            onMemoChanged = {},
+            onSaveClick = {},
+            snackbarHostState = SnackbarHostState()
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AddScreenSavingPreview() {
+    FoodLogTheme {
+        AddScreen(
+            uiState = AddUiState(
+                storeName = "小麦と酵母のパン工房 麦の穂",
+                selectedDate = System.currentTimeMillis(),
+                rating = 3,
+                memo = "惣菜系のパンが豊富。バゲットは12時焼き上がり。",
+                isSaving = true
+            ),
+            onStoreNameChanged = {},
+            onVisitDateChanged = {},
+            onRatingChanged = {},
+            onMemoChanged = {},
+            onSaveClick = {},
+            snackbarHostState = SnackbarHostState()
         )
     }
 }

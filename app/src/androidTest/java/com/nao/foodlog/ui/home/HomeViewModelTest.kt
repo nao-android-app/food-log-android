@@ -5,7 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.nao.foodlog.data.local.AppDatabase
 import com.nao.foodlog.data.local.entity.FoodLog
-import com.nao.foodlog.data.repository.FoodLogRepository
+import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -28,7 +28,7 @@ class HomeViewModelTest {
             klass = AppDatabase::class.java
         ).build()
 
-        val repository = FoodLogRepository(database.foodLogDao())
+        val repository = FoodLogRepositoryImpl(database.foodLogDao())
 
         viewModel = HomeViewModel(repository)
     }
