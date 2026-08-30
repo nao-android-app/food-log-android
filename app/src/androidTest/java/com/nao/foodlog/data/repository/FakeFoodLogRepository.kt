@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 
 class FakeFoodLogRepository : FoodLogRepository {
-
     private val foodLogs = MutableStateFlow<List<FoodLog>>(emptyList())
 
     var shouldFailOnInsert = false
