@@ -12,9 +12,9 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
+@Suppress("NonAsciiCharacters")
 @RunWith(AndroidJUnit4::class)
 class FoodLogDaoTest {
-
     private lateinit var database: AppDatabase
     private lateinit var dao: FoodLogDao
 
@@ -34,7 +34,7 @@ class FoodLogDaoTest {
     }
 
     @Test
-    fun search_returnsMatchingFoodLogs() = runTest {
+    fun search_検索条件に一致する店舗情報を訪問日順に返す() = runTest {
         dao.insert(
             FoodLog(
                 storeName = "カフェ青空",
@@ -59,7 +59,7 @@ class FoodLogDaoTest {
     }
 
     @Test
-    fun search_returnsEmptyList_whenNoFoodLogMatches() = runTest {
+    fun search_一致する店舗情報がない場合は空のリストを返す() = runTest {
         dao.insert(
             FoodLog(
                 storeName = "喫茶こもれび",
@@ -75,7 +75,7 @@ class FoodLogDaoTest {
     }
 
     @Test
-    fun search_returnsAllFoodLogs_whenQueryIsEmpty() = runTest {
+    fun search_検索条件が空の場合は全ての店舗情報を訪問日順に返す() = runTest {
         dao.insert(
             FoodLog(
                 storeName = "カフェ青空",

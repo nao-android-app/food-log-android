@@ -11,6 +11,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
+@Suppress("NonAsciiCharacters")
 class HomeViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -25,7 +26,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun uiState_containsAllFoodLogs_whenQueryIsEmpty() = runTest {
+    fun クエリが空の場合_全ての飲食店ログを取得できる() = runTest {
         insertSampleFoodLogs()
 
         val result = viewModel.uiState.first {
@@ -43,7 +44,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun uiState_containsMatchingFoodLogs_whenQueryMatches() = runTest {
+    fun クエリに一致する飲食店ログを取得できる() = runTest {
         insertSampleFoodLogs()
 
         viewModel.updateQuery("青空")
@@ -58,7 +59,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun uiState_containsEmptyList_whenQueryDoesNotMatch() = runTest {
+    fun クエリに一致する飲食店ログがない場合_空のリストになる() = runTest {
         insertSampleFoodLogs()
 
         viewModel.updateQuery("ラーメン")
@@ -70,7 +71,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun uiState_containsAllFoodLogs_whenQueryIsCleared() = runTest {
+    fun クエリをクリアした場合_全ての飲食店ログを取得できる() = runTest {
         insertSampleFoodLogs()
 
         viewModel.updateQuery("青空")

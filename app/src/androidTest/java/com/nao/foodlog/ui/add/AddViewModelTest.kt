@@ -19,6 +19,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
+@Suppress("NonAsciiCharacters")
 class AddViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -42,7 +43,7 @@ class AddViewModelTest {
     }
 
     @Test
-    fun saveFoodLog_showsValidationError_whenStoreNameIsBlank() = runTest {
+    fun saveFoodLog_店舗名が空の場合はバリデーションエラーを表示する() = runTest {
         viewModel.saveFoodLog()
 
         assertTrue(viewModel.uiState.value.storeNameError)
@@ -50,7 +51,7 @@ class AddViewModelTest {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun saveFoodLog_insertsFoodLog_whenInputIsValid() = runTest {
+    fun saveFoodLog_入力が有効な場合は店舗情報を保存する() = runTest {
         viewModel.updateStoreName("カフェ青空")
         viewModel.updateRating(4)
         viewModel.updateMemo("テストメモ")
@@ -72,7 +73,7 @@ class AddViewModelTest {
     }
 
     @Test
-    fun saveFoodLog_emitsSavedEvent_whenSaveSucceeds() = runTest {
+    fun saveFoodLog_保存に成功した場合はSavedイベントを送信する() = runTest {
         viewModel.updateStoreName("カフェ青空")
 
         // 購読を開始してからイベントを発生させる
@@ -86,7 +87,7 @@ class AddViewModelTest {
     }
 
     @Test
-    fun saveFoodLog_emitsSaveFailedEvent_whenSaveFails() = runTest {
+    fun saveFoodLog_保存に失敗した場合はSaveFailedイベントを送信する() = runTest {
         repository.shouldFailOnInsert = true
         viewModel.updateStoreName("カフェ青空")
 
