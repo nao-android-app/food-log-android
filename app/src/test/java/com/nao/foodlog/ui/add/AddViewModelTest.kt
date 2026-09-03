@@ -1,7 +1,7 @@
 package com.nao.foodlog.ui.add
 
-import com.nao.foodlog.MainDispatcherRule
-import com.nao.foodlog.data.repository.FakeFoodLogRepository
+import com.nao.foodlog.testutil.FakeFoodLogRepository
+import com.nao.foodlog.testutil.MainDispatcherRule
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -43,7 +43,7 @@ class AddViewModelTest {
     }
 
     @Test
-    fun saveFoodLog_店舗名が空の場合はバリデーションエラーを表示する() = runTest {
+    fun 店舗名が空の場合はバリデーションエラーを表示する() = runTest {
         viewModel.saveFoodLog()
 
         assertTrue(viewModel.uiState.value.storeNameError)
@@ -51,7 +51,7 @@ class AddViewModelTest {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun saveFoodLog_入力が有効な場合は店舗情報を保存する() = runTest {
+    fun 入力が有効な場合は店舗情報を保存する() = runTest {
         viewModel.updateStoreName("カフェ青空")
         viewModel.updateRating(4)
         viewModel.updateMemo("テストメモ")
@@ -73,7 +73,7 @@ class AddViewModelTest {
     }
 
     @Test
-    fun saveFoodLog_保存に成功した場合はSavedイベントを送信する() = runTest {
+    fun 保存に成功した場合はSavedイベントを送信する() = runTest {
         viewModel.updateStoreName("カフェ青空")
 
         // 購読を開始してからイベントを発生させる
@@ -87,7 +87,7 @@ class AddViewModelTest {
     }
 
     @Test
-    fun saveFoodLog_保存に失敗した場合はSaveFailedイベントを送信する() = runTest {
+    fun 保存に失敗した場合はSaveFailedイベントを送信する() = runTest {
         repository.shouldFailOnInsert = true
         viewModel.updateStoreName("カフェ青空")
 

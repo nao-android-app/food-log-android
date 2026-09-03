@@ -1,4 +1,4 @@
-package com.nao.foodlog
+package com.nao.foodlog.testutil
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

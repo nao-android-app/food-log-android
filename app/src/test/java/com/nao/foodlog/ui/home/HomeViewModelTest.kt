@@ -1,8 +1,8 @@
 package com.nao.foodlog.ui.home
 
-import com.nao.foodlog.MainDispatcherRule
 import com.nao.foodlog.data.local.entity.FoodLog
-import com.nao.foodlog.data.repository.FakeFoodLogRepository
+import com.nao.foodlog.testutil.FakeFoodLogRepository
+import com.nao.foodlog.testutil.MainDispatcherRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

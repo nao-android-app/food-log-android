@@ -1,6 +1,7 @@
-package com.nao.foodlog.data.repository
+package com.nao.foodlog.testutil
 
 import com.nao.foodlog.data.local.entity.FoodLog
+import com.nao.foodlog.data.repository.FoodLogRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
