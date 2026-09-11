@@ -33,6 +33,7 @@ import com.nao.foodlog.data.local.AppDatabase
 import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
 import com.nao.foodlog.ui.component.CommonOutlinedTextField
 import com.nao.foodlog.ui.theme.FoodLogTheme
+import com.nao.foodlog.ui.theme.ThemePreview
 import com.nao.foodlog.ui.theme.spacing
 import com.nao.foodlog.ui.util.formatDate
 
@@ -171,7 +172,7 @@ fun AddScreen(
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreview
 @Composable
 private fun AddScreenPreview() {
     FoodLogTheme {
@@ -192,7 +193,7 @@ private fun AddScreenPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreview
 @Composable
 private fun AddScreenValidationErrorPreview() {
     FoodLogTheme {
@@ -210,7 +211,7 @@ private fun AddScreenValidationErrorPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreview
 @Composable
 private fun AddScreenSavingPreview() {
     FoodLogTheme {

@@ -12,9 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import com.nao.foodlog.ui.component.RatingIndicator
 import com.nao.foodlog.ui.theme.FoodLogTheme
+import com.nao.foodlog.ui.theme.ThemePreview
 import com.nao.foodlog.ui.theme.spacing
 
 @Composable
@@ -50,7 +50,7 @@ fun FoodLogItem(
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreview
 @Composable
 private fun FoodLogItemPreview() {
     FoodLogTheme {

@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -39,6 +38,7 @@ import com.nao.foodlog.R
 import com.nao.foodlog.data.local.AppDatabase
 import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
 import com.nao.foodlog.ui.theme.FoodLogTheme
+import com.nao.foodlog.ui.theme.ThemePreview
 import com.nao.foodlog.ui.theme.spacing
 
 @Composable
@@ -186,7 +186,7 @@ private fun LazyListScope.foodLogContent(
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreview
 @Composable
 private fun HomeScreenPreview() {
     FoodLogTheme {
@@ -202,12 +202,29 @@ private fun HomeScreenPreview() {
     }
 }
 
-@Preview
+@ThemePreview
 @Composable
 private fun HomeScreenEmptyPreview() {
     FoodLogTheme {
         HomeScreen(
             uiState = HomeUiState(
+                foodLogs = emptyList()
+            ),
+            onAddClick = {},
+            onQueryChange = {},
+            showSavedSnackbar = false,
+            onSnackbarShown = {}
+        )
+    }
+}
+
+@ThemePreview
+@Composable
+private fun HomeScreenSearchNoResultPreview() {
+    FoodLogTheme {
+        HomeScreen(
+            uiState = HomeUiState(
+                query = "ラーメン",
                 foodLogs = emptyList()
             ),
             onAddClick = {},
