@@ -2,11 +2,15 @@ package com.nao.foodlog.ui.component
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import com.nao.foodlog.ui.theme.FoodLogTheme
+import com.nao.foodlog.ui.theme.spacing
 
 @Composable
 fun CommonOutlinedTextField(
@@ -42,8 +46,10 @@ fun CommonOutlinedTextField(
         },
         trailingIcon = trailingIcon,
         readOnly = readOnly,
-        supportingText = {
-            if (!supportingText.isNullOrBlank()) {
+        supportingText = if (supportingText.isNullOrBlank()) {
+            null
+        } else {
+            {
                 Text(
                     text = supportingText,
                     style = MaterialTheme.typography.bodyMedium
@@ -54,4 +60,32 @@ fun CommonOutlinedTextField(
         minLines = minLines,
         interactionSource = interactionSource
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CommonOutlinedTextFieldPreview() {
+    FoodLogTheme {
+        CommonOutlinedTextField(
+            value = "",
+            onValueChange = {},
+            modifier = Modifier.padding(MaterialTheme.spacing.md),
+            label = "店舗名",
+            placeholder = "店舗名を入力"
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CommonOutlinedTextFieldInputPreview() {
+    FoodLogTheme {
+        CommonOutlinedTextField(
+            value = "カフェ青空",
+            onValueChange = {},
+            modifier = Modifier.padding(MaterialTheme.spacing.md),
+            label = "店舗名",
+            placeholder = "店舗名を入力"
+        )
+    }
 }

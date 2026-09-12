@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nao.foodlog.ui.theme.FoodLogTheme
+import com.nao.foodlog.ui.theme.RatingColor
 
 @Composable
 fun RatingIndicator(
@@ -30,7 +31,7 @@ fun RatingIndicator(
                 },
                 contentDescription = null,
                 tint = if (index < rating) {
-                    MaterialTheme.colorScheme.secondary
+                    RatingColor
                 } else {
                     MaterialTheme.colorScheme.outline
                 },

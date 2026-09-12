@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nao.foodlog.R
 import com.nao.foodlog.ui.theme.FoodLogTheme
+import com.nao.foodlog.ui.theme.RatingColor
 import com.nao.foodlog.ui.theme.spacing
 
 @Composable
@@ -53,7 +54,7 @@ fun RatingField(
                     },
                     contentDescription = stringResource(R.string.rating_star, star),
                     tint = if (star <= rating) {
-                        MaterialTheme.colorScheme.secondary
+                        RatingColor
                     } else {
                         MaterialTheme.colorScheme.outline
                     }
