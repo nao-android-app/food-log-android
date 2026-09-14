@@ -3,13 +3,18 @@ package com.nao.foodlog.ui.home
 import com.nao.foodlog.data.local.entity.FoodLog
 import com.nao.foodlog.testutil.FakeFoodLogRepository
 import com.nao.foodlog.testutil.MainDispatcherRule
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 @Suppress("NonAsciiCharacters")
 class HomeViewModelTest {
@@ -41,6 +46,24 @@ class HomeViewModelTest {
             "喫茶こもれび",
             result.foodLogs[1].storeName
         )
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun 検索文字列を入力してから300ms経過するまで検索条件を更新しない() = runTest {
+        val uiState = async(start = CoroutineStart.UNDISPATCHED) {
+            viewModel.uiState.first {
+                it.query == "青空"
+            }
+        }
+
+        viewModel.updateQuery("青空")
+
+        advanceTimeBy(299.milliseconds)
+        assertEquals("", viewModel.uiState.value.query)
+
+        advanceTimeBy(1.milliseconds)
+        assertEquals("青空", uiState.await().query)
     }
 
     @Test
