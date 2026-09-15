@@ -7,6 +7,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -21,22 +22,28 @@ class HomeViewModel(
     private val query = MutableStateFlow("")
 
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-    val uiState = query
-        .debounce(300L.milliseconds)
-        .flatMapLatest { query ->
-            repository.search(query)
-                .map { foodLogs ->
-                    HomeUiState(
-                        query = query,
-                        foodLogs = foodLogs.map { it.toUiModel() }
-                    )
-                }
-        }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = HomeUiState()
+    val uiState = combine(
+        repository.getAll(),
+        query
+            .debounce(300L.milliseconds)
+            .flatMapLatest { query ->
+                repository.search(query)
+                    .map { foodLogs ->
+                        query to foodLogs
+                    }
+            }
+    ) { allFoodLogs, (query, searchResult) ->
+        HomeUiState(
+            query = query,
+            foodLogs = searchResult.map { it.toUiModel() },
+            totalCount = allFoodLogs.size,
+            resultCount = searchResult.size
         )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = HomeUiState()
+    )
 
     fun updateQuery(value: String) {
         query.update { value }

@@ -5,6 +5,8 @@
     <!-- HomeScreen -->
     <string name="home_title">Food Log</string>
     <string name="add_food_log">店舗を追加</string>
+    <string name="food_log_count">全%1$d件</string>
+    <string name="food_log_search_result_count">%1$d件 / 全%2$d件</string>
 
     <!-- EmptyState -->
     <string name="empty_state_title">まだ記録がありません</string>
