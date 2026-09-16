@@ -15,6 +15,7 @@
     <!-- SearchBar -->
     <string name="search_hint">店舗名で検索</string>
     <string name="search_content_description">店舗検索</string>
+    <string name="search_clear_content_description">検索条件をクリア</string>
     <string name="no_search_result">該当する店舗がありません</string>
 
     <!-- AddScreen -->
