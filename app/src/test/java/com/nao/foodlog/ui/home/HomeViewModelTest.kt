@@ -117,6 +117,45 @@ class HomeViewModelTest {
         )
     }
 
+    @Test
+    fun 全件登録されている場合_全体件数を取得できる() = runTest {
+        insertSampleFoodLogs()
+
+        val result = viewModel.uiState.first {
+            it.foodLogs.size == 2
+        }
+
+        assertEquals(2, result.totalCount)
+    }
+
+    @Test
+    fun 検索結果がある場合_検索結果件数を取得できる() = runTest {
+        insertSampleFoodLogs()
+
+        viewModel.updateQuery("青空")
+
+        val result = viewModel.uiState.first {
+            it.query == "青空" && it.foodLogs.size == 1
+        }
+
+        assertEquals(1, result.resultCount)
+        assertEquals(2, result.totalCount)
+    }
+
+    @Test
+    fun 検索結果がない場合_検索結果件数が0になる() = runTest {
+        insertSampleFoodLogs()
+
+        viewModel.updateQuery("ラーメン")
+
+        val result = viewModel.uiState.first {
+            it.query == "ラーメン" && it.foodLogs.isEmpty()
+        }
+
+        assertEquals(0, result.resultCount)
+        assertEquals(2, result.totalCount)
+    }
+
     private fun insertSampleFoodLogs() {
         repository.setFoodLogs(
             listOf(
