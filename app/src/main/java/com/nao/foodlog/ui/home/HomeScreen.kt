@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -145,6 +147,26 @@ fun HomeScreen(
                         }
                     )
                 }
+
+                item {
+                    Text(
+                        modifier = Modifier
+                            .padding(horizontal = MaterialTheme.spacing.sm),
+                        text = if (uiState.query.isBlank()) {
+                            stringResource(
+                                R.string.food_log_count,
+                                uiState.totalCount
+                            )
+                        } else {
+                            stringResource(
+                                R.string.food_log_search_result_count,
+                                uiState.resultCount,
+                                uiState.totalCount
+                            )
+                        },
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
             }
 
             foodLogContent(
@@ -169,8 +191,13 @@ private fun LazyListScope.foodLogContent(
         uiState.foodLogs.isEmpty() -> {
             item {
                 Text(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = MaterialTheme.spacing.lg)
+                        .padding(horizontal = MaterialTheme.spacing.sm),
                     text = stringResource(R.string.no_search_result),
-                    style = MaterialTheme.typography.bodyLarge
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center
                 )
             }
         }

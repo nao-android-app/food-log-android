@@ -21,6 +21,8 @@ class FakeFoodLogRepository : FoodLogRepository {
         )
     }
 
+    override fun getAll(): Flow<List<FoodLog>> = foodLogs
+
     override fun search(query: String): Flow<List<FoodLog>> =
         foodLogs.map { foodLogs ->
             if (query.isEmpty()) {
@@ -39,6 +41,5 @@ class FakeFoodLogRepository : FoodLogRepository {
         this.foodLogs.value = foodLogs
     }
 
-    fun getFoodLogs(): List<FoodLog> =
-        foodLogs.value
+    fun getFoodLogs(): List<FoodLog> = foodLogs.value
 }

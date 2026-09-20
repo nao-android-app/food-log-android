@@ -6,5 +6,7 @@ import kotlinx.coroutines.flow.Flow
 interface FoodLogRepository {
     suspend fun insert(foodLog: FoodLog)
 
+    fun getAll(): Flow<List<FoodLog>>
+
     fun search(query: String): Flow<List<FoodLog>>
 }
