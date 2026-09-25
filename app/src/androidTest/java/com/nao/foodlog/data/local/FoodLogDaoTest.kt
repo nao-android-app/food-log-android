@@ -38,6 +38,7 @@ class FoodLogDaoTest {
         dao.insert(
             FoodLog(
                 storeName = "カフェ青空",
+                normalizedStoreName = "カフェ青空",
                 visitDate = 1L,
                 rating = 4,
                 memo = ""
@@ -46,6 +47,7 @@ class FoodLogDaoTest {
         dao.insert(
             FoodLog(
                 storeName = "喫茶こもれび",
+                normalizedStoreName = "喫茶こもれび",
                 visitDate = 2L,
                 rating = 3,
                 memo = ""
@@ -63,6 +65,7 @@ class FoodLogDaoTest {
         dao.insert(
             FoodLog(
                 storeName = "喫茶こもれび",
+                normalizedStoreName = "喫茶こもれび",
                 visitDate = 1L,
                 rating = 4,
                 memo = ""
@@ -79,6 +82,7 @@ class FoodLogDaoTest {
         dao.insert(
             FoodLog(
                 storeName = "カフェ青空",
+                normalizedStoreName = "カフェ青空",
                 visitDate = 1L,
                 rating = 4,
                 memo = ""
@@ -87,6 +91,7 @@ class FoodLogDaoTest {
         dao.insert(
             FoodLog(
                 storeName = "喫茶こもれび",
+                normalizedStoreName = "喫茶こもれび",
                 visitDate = 2L,
                 rating = 3,
                 memo = ""

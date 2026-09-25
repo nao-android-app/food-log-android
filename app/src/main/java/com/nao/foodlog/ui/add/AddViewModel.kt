@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nao.foodlog.data.local.entity.FoodLog
 import com.nao.foodlog.data.repository.FoodLogRepository
+import com.nao.foodlog.data.search.normalizeSearchQuery
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -83,6 +84,7 @@ class AddViewModel(
                 repository.insert(
                     FoodLog(
                         storeName = state.storeName,
+                        normalizedStoreName = normalizeSearchQuery(state.storeName),
                         visitDate = selectedDate,
                         rating = state.rating,
                         memo = state.memo

@@ -24,7 +24,7 @@ interface FoodLogDao {
         """
         SELECT *
         FROM food_logs
-        WHERE storeName LIKE '%' || :query || '%'
+        WHERE normalizedStoreName  LIKE '%' || :query || '%'
         ORDER BY visitDate DESC
         """
     )

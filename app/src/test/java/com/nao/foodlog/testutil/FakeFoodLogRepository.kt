@@ -29,7 +29,7 @@ class FakeFoodLogRepository : FoodLogRepository {
                 foodLogs
             } else {
                 foodLogs.filter {
-                    it.storeName.contains(
+                    it.normalizedStoreName.contains(
                         other = query,
                         ignoreCase = true
                     )

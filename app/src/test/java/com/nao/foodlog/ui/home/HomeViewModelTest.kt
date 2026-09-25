@@ -162,6 +162,7 @@ class HomeViewModelTest {
                 FoodLog(
                     id = 1,
                     storeName = "カフェ青空",
+                    normalizedStoreName = "カフェ青空",
                     visitDate = 1L,
                     rating = 4,
                     memo = ""
@@ -169,6 +170,7 @@ class HomeViewModelTest {
                 FoodLog(
                     id = 2,
                     storeName = "喫茶こもれび",
+                    normalizedStoreName = "喫茶こもれび",
                     visitDate = 2L,
                     rating = 3,
                     memo = ""

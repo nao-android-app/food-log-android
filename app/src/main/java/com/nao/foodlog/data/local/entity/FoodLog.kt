@@ -7,12 +7,9 @@ import androidx.room.PrimaryKey
 data class FoodLog(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
-
     val storeName: String,
-
+    val normalizedStoreName: String,
     val visitDate: Long,
-
     val rating: Int,
-
     val memo: String
 )
