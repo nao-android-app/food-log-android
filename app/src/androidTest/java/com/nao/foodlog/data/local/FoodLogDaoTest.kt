@@ -36,39 +36,37 @@ class FoodLogDaoTest {
     @Test
     fun search_検索条件に一致する店舗情報を訪問日順に返す() = runTest {
         dao.insert(
-            FoodLog(
+            createFoodLog(
                 storeName = "カフェ青空",
-                normalizedStoreName = "カフェ青空",
-                visitDate = 1L,
-                rating = 4,
-                memo = ""
+                visitDate = 1L
             )
         )
         dao.insert(
-            FoodLog(
-                storeName = "喫茶こもれび",
-                normalizedStoreName = "喫茶こもれび",
-                visitDate = 2L,
-                rating = 3,
-                memo = ""
+            createFoodLog(
+                storeName = "木漏れ日カフェ",
+                visitDate = 3L
+            )
+        )
+        dao.insert(
+            createFoodLog(
+                storeName = "古民家カフェ橘",
+                visitDate = 2L
             )
         )
 
-        val result = dao.search("青空").first()
+        val result = dao.search("カフェ").first()
 
-        assertEquals(1, result.size)
-        assertEquals("カフェ青空", result.first().storeName)
+        assertEquals(3, result.size)
+        assertEquals("木漏れ日カフェ", result[0].storeName)
+        assertEquals("古民家カフェ橘", result[1].storeName)
+        assertEquals("カフェ青空", result[2].storeName)
     }
 
     @Test
     fun search_一致する店舗情報がない場合は空のリストを返す() = runTest {
         dao.insert(
-            FoodLog(
-                storeName = "喫茶こもれび",
-                normalizedStoreName = "喫茶こもれび",
-                visitDate = 1L,
-                rating = 4,
-                memo = ""
+            createFoodLog(
+                storeName = "喫茶こもれび"
             )
         )
 
@@ -80,26 +78,51 @@ class FoodLogDaoTest {
     @Test
     fun search_検索条件が空の場合は全ての店舗情報を訪問日順に返す() = runTest {
         dao.insert(
-            FoodLog(
+            createFoodLog(
                 storeName = "カフェ青空",
-                normalizedStoreName = "カフェ青空",
-                visitDate = 1L,
-                rating = 4,
-                memo = ""
+                visitDate = 1L
             )
         )
         dao.insert(
-            FoodLog(
+            createFoodLog(
                 storeName = "喫茶こもれび",
-                normalizedStoreName = "喫茶こもれび",
-                visitDate = 2L,
-                rating = 3,
-                memo = ""
+                visitDate = 2L
             )
         )
 
         val result = dao.search("").first()
 
         assertEquals(2, result.size)
+        assertEquals("喫茶こもれび", result[0].storeName)
+        assertEquals("カフェ青空", result[1].storeName)
     }
+
+    @Test
+    fun search_正規化された店舗名を検索できる() = runTest {
+        dao.insert(
+            createFoodLog(
+                storeName = "かふぇ青空",
+                normalizedStoreName = "カフェ青空"
+            )
+        )
+
+        val result = dao.search("カフェ").first()
+
+        assertEquals(1, result.size)
+        assertEquals("かふぇ青空", result.first().storeName)
+    }
+
+    private fun createFoodLog(
+        storeName: String,
+        normalizedStoreName: String = storeName,
+        visitDate: Long = 1L,
+        rating: Int = 4,
+        memo: String = ""
+    ) = FoodLog(
+        storeName = storeName,
+        normalizedStoreName = normalizedStoreName,
+        visitDate = visitDate,
+        rating = rating,
+        memo = memo
+    )
 }
