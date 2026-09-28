@@ -6,7 +6,6 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,7 +22,7 @@ import java.time.ZoneId
 class AddViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
-    
+
     private lateinit var repository: FakeFoodLogRepository
     private lateinit var viewModel: AddViewModel
 
@@ -35,7 +34,6 @@ class AddViewModelTest {
     @Before
     fun setup() {
         repository = FakeFoodLogRepository()
-
         viewModel = AddViewModel(
             repository = repository,
             clock = clock
@@ -52,15 +50,16 @@ class AddViewModelTest {
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun 入力が有効な場合は店舗情報を保存する() = runTest {
-        viewModel.updateStoreName("カフェ青空")
+        viewModel.updateStoreName(" かふぇ青空 ")
         viewModel.updateRating(4)
         viewModel.updateMemo("テストメモ")
 
         viewModel.saveFoodLog()
-        advanceUntilIdle()
+
         val result = repository.getFoodLogs().first()
 
-        assertEquals("カフェ青空", result.storeName)
+        assertEquals(" かふぇ青空 ", result.storeName)
+        assertEquals("カフェ青空", result.normalizedStoreName)
 
         val expectedVisitDate = LocalDate.now(clock)
             .atStartOfDay(clock.zone)
@@ -99,7 +98,6 @@ class AddViewModelTest {
         viewModel.saveFoodLog()
 
         assertEquals(AddEvent.SaveFailed, saveFailedEvent.await())
-        // isSavingがfalseになることも確認
         assertFalse(viewModel.uiState.value.isSaving)
     }
 }

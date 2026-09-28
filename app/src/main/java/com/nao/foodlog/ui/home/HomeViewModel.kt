@@ -3,6 +3,7 @@ package com.nao.foodlog.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nao.foodlog.data.repository.FoodLogRepository
+import com.nao.foodlog.data.search.normalizeSearchQuery
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,10 +28,13 @@ class HomeViewModel(
         query
             .debounce(300L.milliseconds)
             .flatMapLatest { query ->
-                repository.search(query)
-                    .map { foodLogs ->
-                        query to foodLogs
-                    }
+                repository.search(
+                    // 表記揺れを吸収した検索条件でデータベースから検索する
+                    normalizeSearchQuery(query)
+                ).map { foodLogs ->
+                    // UIには入力した文字列をそのまま表示するため、正規化前のqueryを保持する
+                    query to foodLogs
+                }
             }
     ) { allFoodLogs, (query, searchResult) ->
         HomeUiState(

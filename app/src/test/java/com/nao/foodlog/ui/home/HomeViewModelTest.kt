@@ -38,14 +38,8 @@ class HomeViewModelTest {
             it.query.isEmpty() && it.foodLogs.size == 2
         }
 
-        assertEquals(
-            "カフェ青空",
-            result.foodLogs[0].storeName
-        )
-        assertEquals(
-            "喫茶こもれび",
-            result.foodLogs[1].storeName
-        )
+        assertEquals("カフェ青空", result.foodLogs[0].storeName)
+        assertEquals("喫茶こもれび", result.foodLogs[1].storeName)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -75,10 +69,7 @@ class HomeViewModelTest {
             it.query == "青空" && it.foodLogs.size == 1
         }
 
-        assertEquals(
-            "カフェ青空",
-            result.foodLogs.first().storeName
-        )
+        assertEquals("カフェ青空", result.foodLogs.first().storeName)
     }
 
     @Test
@@ -107,14 +98,8 @@ class HomeViewModelTest {
             it.query.isEmpty() && it.foodLogs.size == 2
         }
 
-        assertEquals(
-            "カフェ青空",
-            result.foodLogs[0].storeName
-        )
-        assertEquals(
-            "喫茶こもれび",
-            result.foodLogs[1].storeName
-        )
+        assertEquals("カフェ青空", result.foodLogs[0].storeName)
+        assertEquals("喫茶こもれび", result.foodLogs[1].storeName)
     }
 
     @Test
@@ -156,12 +141,39 @@ class HomeViewModelTest {
         assertEquals(2, result.totalCount)
     }
 
+    @Test
+    fun ひらがなで検索した場合_カタカナの店舗名を検索できる() = runTest {
+        insertSampleFoodLogs()
+
+        viewModel.updateQuery("かふぇ")
+
+        val result = viewModel.uiState.first {
+            it.query == "かふぇ" && it.foodLogs.size == 1
+        }
+
+        assertEquals("カフェ青空", result.foodLogs.first().storeName)
+    }
+
+    @Test
+    fun 前後に空白を含めて検索した場合_店舗名を検索できる() = runTest {
+        insertSampleFoodLogs()
+
+        viewModel.updateQuery(" 青空 ")
+
+        val result = viewModel.uiState.first {
+            it.query == " 青空 " && it.foodLogs.size == 1
+        }
+
+        assertEquals("カフェ青空", result.foodLogs.first().storeName)
+    }
+
     private fun insertSampleFoodLogs() {
         repository.setFoodLogs(
             listOf(
                 FoodLog(
                     id = 1,
                     storeName = "カフェ青空",
+                    normalizedStoreName = "カフェ青空",
                     visitDate = 1L,
                     rating = 4,
                     memo = ""
@@ -169,6 +181,7 @@ class HomeViewModelTest {
                 FoodLog(
                     id = 2,
                     storeName = "喫茶こもれび",
+                    normalizedStoreName = "喫茶こもれび",
                     visitDate = 2L,
                     rating = 3,
                     memo = ""
