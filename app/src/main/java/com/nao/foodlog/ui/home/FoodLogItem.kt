@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.nao.foodlog.ui.component.RatingIndicator
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.ThemePreview
@@ -37,6 +39,8 @@ fun FoodLogItem(
         ) {
             Text(
                 text = foodLog.storeName,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 2,
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
@@ -60,6 +64,24 @@ private fun FoodLogItemPreview() {
         ) {
             FoodLogItem(
                 foodLog = previewFoodLogs.first()
+            )
+        }
+    }
+}
+
+@ThemePreview
+@Composable
+private fun FoodLogItemLongStoreNamePreview() {
+    FoodLogTheme {
+        Surface(
+            color = MaterialTheme.colorScheme.background,
+            modifier = Modifier.padding(MaterialTheme.spacing.lg)
+        ) {
+            FoodLogItem(
+                foodLog = previewFoodLogs.first().copy(
+                    storeName = "九州産直地鶏と朝獲れ鮮魚 厳選本格焼酎＆日本酒処 " +
+                            "炭火焼鳥と創作和食の店 魚鶏屋渋谷マークシティ前店"
+                )
             )
         }
     }
