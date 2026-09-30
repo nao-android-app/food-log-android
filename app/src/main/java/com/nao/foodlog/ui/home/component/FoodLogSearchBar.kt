@@ -1,4 +1,4 @@
-package com.nao.foodlog.ui.home
+package com.nao.foodlog.ui.home.component
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding

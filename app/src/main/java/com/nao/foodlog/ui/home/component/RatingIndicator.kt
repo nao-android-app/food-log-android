@@ -1,4 +1,4 @@
-package com.nao.foodlog.ui.component
+package com.nao.foodlog.ui.home.component
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size

@@ -1,4 +1,4 @@
-package com.nao.foodlog.ui.home
+package com.nao.foodlog.ui.home.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,8 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import com.nao.foodlog.ui.component.RatingIndicator
+import com.nao.foodlog.ui.home.FoodLogUiModel
+import com.nao.foodlog.ui.home.previewFoodLogs
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.ThemePreview
 import com.nao.foodlog.ui.theme.spacing

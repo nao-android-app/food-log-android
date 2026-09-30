@@ -1,4 +1,4 @@
-package com.nao.foodlog.ui.component
+package com.nao.foodlog.ui.add.component
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxWidth

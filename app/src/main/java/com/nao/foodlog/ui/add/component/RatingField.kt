@@ -1,4 +1,4 @@
-package com.nao.foodlog.ui.add
+package com.nao.foodlog.ui.add.component
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
