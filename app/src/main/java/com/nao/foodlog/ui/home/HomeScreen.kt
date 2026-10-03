@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,6 +40,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nao.foodlog.R
 import com.nao.foodlog.data.local.AppDatabase
 import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
+import com.nao.foodlog.ui.home.component.EmptyState
+import com.nao.foodlog.ui.home.component.FoodLogItem
+import com.nao.foodlog.ui.home.component.FoodLogSearchBar
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.ThemePreview
 import com.nao.foodlog.ui.theme.spacing

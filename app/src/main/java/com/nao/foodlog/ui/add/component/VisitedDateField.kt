@@ -1,4 +1,4 @@
-package com.nao.foodlog.ui.add
+package com.nao.foodlog.ui.add.component
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.nao.foodlog.R
-import com.nao.foodlog.ui.component.CommonOutlinedTextField
 
 @Composable
 fun VisitDateField(

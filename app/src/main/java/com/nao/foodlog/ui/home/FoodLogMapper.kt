@@ -8,5 +8,6 @@ fun FoodLog.toUiModel(): FoodLogUiModel =
         id = id,
         storeName = storeName,
         visitedDate = formatDate(visitDate),
-        rating = rating
+        rating = rating,
+        memo = memo
     )
