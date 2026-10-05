@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -66,14 +65,10 @@ fun FoodLogItem(
 @Composable
 private fun FoodLogItemPreview() {
     FoodLogTheme {
-        Surface(
-            color = MaterialTheme.colorScheme.background,
-            modifier = Modifier.padding(MaterialTheme.spacing.lg)
-        ) {
-            FoodLogItem(
-                foodLog = previewFoodLogs.first()
-            )
-        }
+        FoodLogItem(
+            foodLog = previewFoodLogs.first(),
+            modifier = Modifier.padding(MaterialTheme.spacing.lg),
+        )
     }
 }
 
@@ -81,18 +76,14 @@ private fun FoodLogItemPreview() {
 @Composable
 private fun FoodLogItemLongStoreNamePreview() {
     FoodLogTheme {
-        Surface(
-            color = MaterialTheme.colorScheme.background,
-            modifier = Modifier.padding(MaterialTheme.spacing.lg)
-        ) {
-            FoodLogItem(
-                foodLog = previewFoodLogs.first().copy(
-                    storeName = "九州産直地鶏と朝獲れ鮮魚 厳選本格焼酎＆日本酒処 " +
-                            "炭火焼鳥と創作和食の店 魚鶏屋渋谷マークシティ前店",
-                    memo = ""
-                )
-            )
-        }
+        FoodLogItem(
+            foodLog = previewFoodLogs.first().copy(
+                storeName = "九州産直地鶏と朝獲れ鮮魚 厳選本格焼酎＆日本酒処 " +
+                        "炭火焼鳥と創作和食の店 魚鶏屋渋谷マークシティ前店",
+                memo = ""
+            ),
+            modifier = Modifier.padding(MaterialTheme.spacing.lg),
+        )
     }
 }
 
@@ -100,16 +91,12 @@ private fun FoodLogItemLongStoreNamePreview() {
 @Composable
 private fun FoodLogItemLongMemoPreview() {
     FoodLogTheme {
-        Surface(
-            color = MaterialTheme.colorScheme.background,
+        FoodLogItem(
+            foodLog = previewFoodLogs.first().copy(
+                memo = "友人と訪問。食券機は現金のみ支払い可能。" +
+                        "30分ほど並んだので回転前が狙い目。"
+            ),
             modifier = Modifier.padding(MaterialTheme.spacing.lg)
-        ) {
-            FoodLogItem(
-                foodLog = previewFoodLogs.first().copy(
-                    memo = "友人と訪問。食券機は現金のみ支払い可能。" +
-                            "30分ほど並んだので回転前が狙い目。"
-                )
-            )
-        }
+        )
     }
 }
