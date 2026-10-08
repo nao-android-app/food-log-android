@@ -10,7 +10,7 @@
 
     <!-- EmptyState -->
     <string name="empty_state_title">まだ記録がありません</string>
-    <string name="empty_state_message">＋ボタンをタップして行ったお店を登録しましょう</string>
+    <string name="empty_state_message">＋ボタンをタップし\n行ったお店を登録しましょう</string>
 
     <!-- SearchBar -->
     <string name="search_hint">店舗名で検索</string>
