@@ -45,7 +45,7 @@ import com.nao.foodlog.ui.theme.spacing
 import com.nao.foodlog.ui.util.formatDate
 
 @Composable
-fun AddRoute(
+fun AddFoodLogRoute(
     onSaved: () -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -54,7 +54,7 @@ fun AddRoute(
     val database = remember { AppDatabase.getDatabase(context) }
     val repository = remember { FoodLogRepositoryImpl(database.foodLogDao()) }
 
-    val viewModel: AddViewModel = viewModel(factory = AddViewModelFactory(repository))
+    val viewModel: AddViewModel = viewModel(factory = AddFoodLogViewModelFactory(repository))
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -63,15 +63,15 @@ fun AddRoute(
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
-                AddEvent.Saved -> onSaved()
-                AddEvent.SaveFailed -> {
+                AddFoodLogEvent.Saved -> onSaved()
+                AddFoodLogEvent.SaveFailed -> {
                     snackbarHostState.showSnackbar(message = saveFailedMessage)
                 }
             }
         }
     }
 
-    AddScreen(
+    AddFoodLogScreen(
         modifier = modifier,
         uiState = uiState,
         onStoreNameChanged = viewModel::updateStoreName,
@@ -86,8 +86,8 @@ fun AddRoute(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddScreen(
-    uiState: AddUiState,
+fun AddFoodLogScreen(
+    uiState: AddFoodLogUiState,
     onStoreNameChanged: (String) -> Unit,
     onVisitDateChanged: (Long?) -> Unit,
     onRatingChanged: (Int) -> Unit,
@@ -199,10 +199,10 @@ fun AddScreen(
 
 @ThemePreview
 @Composable
-private fun AddScreenPreview() {
+private fun AddFoodLogScreenPreview() {
     FoodLogTheme {
-        AddScreen(
-            uiState = AddUiState(
+        AddFoodLogScreen(
+            uiState = AddFoodLogUiState(
                 storeName = "カフェ青空",
                 selectedDate = System.currentTimeMillis(),
                 rating = 4,
@@ -221,10 +221,10 @@ private fun AddScreenPreview() {
 
 @ThemePreview
 @Composable
-private fun AddScreenValidationErrorPreview() {
+private fun AddFoodLogScreenValidationErrorPreview() {
     FoodLogTheme {
-        AddScreen(
-            uiState = AddUiState(
+        AddFoodLogScreen(
+            uiState = AddFoodLogUiState(
                 showValidationError = true
             ),
             onStoreNameChanged = {},
@@ -240,10 +240,10 @@ private fun AddScreenValidationErrorPreview() {
 
 @ThemePreview
 @Composable
-private fun AddScreenSavingPreview() {
+private fun AddFoodLogScreenSavingPreview() {
     FoodLogTheme {
-        AddScreen(
-            uiState = AddUiState(
+        AddFoodLogScreen(
+            uiState = AddFoodLogUiState(
                 storeName = "小麦と酵母のパン工房 麦の穂",
                 selectedDate = System.currentTimeMillis(),
                 rating = 3,

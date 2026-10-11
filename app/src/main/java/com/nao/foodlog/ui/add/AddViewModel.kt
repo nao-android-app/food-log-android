@@ -22,13 +22,13 @@ class AddViewModel(
     clock: Clock = Clock.systemDefaultZone()
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
-        AddUiState(
+        AddFoodLogUiState(
             selectedDate = currentDateMillis(clock)
         )
     )
     val uiState = _uiState.asStateFlow()
 
-    private val _events = MutableSharedFlow<AddEvent>()
+    private val _events = MutableSharedFlow<AddFoodLogEvent>()
     val events = _events.asSharedFlow()
 
     private fun currentDateMillis(clock: Clock): Long =
@@ -90,13 +90,13 @@ class AddViewModel(
                         memo = state.memo
                     )
                 )
-                _events.emit(AddEvent.Saved)
+                _events.emit(AddFoodLogEvent.Saved)
             } catch (e: Exception) {
                 if (e is CancellationException) {
                     throw e
                 }
                 updateSaving(false)
-                _events.emit(AddEvent.SaveFailed)
+                _events.emit(AddFoodLogEvent.SaveFailed)
             }
         }
     }

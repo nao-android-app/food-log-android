@@ -19,7 +19,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 @Suppress("NonAsciiCharacters")
-class AddViewModelTest {
+class AddFoodLogViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
@@ -82,7 +82,7 @@ class AddViewModelTest {
 
         viewModel.saveFoodLog()
 
-        assertEquals(AddEvent.Saved, savedEvent.await())
+        assertEquals(AddFoodLogEvent.Saved, savedEvent.await())
     }
 
     @Test
@@ -97,7 +97,7 @@ class AddViewModelTest {
 
         viewModel.saveFoodLog()
 
-        assertEquals(AddEvent.SaveFailed, saveFailedEvent.await())
+        assertEquals(AddFoodLogEvent.SaveFailed, saveFailedEvent.await())
         assertFalse(viewModel.uiState.value.isSaving)
     }
 }
