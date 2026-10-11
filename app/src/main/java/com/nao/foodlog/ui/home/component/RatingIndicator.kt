@@ -9,8 +9,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.nao.foodlog.R
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.RatingColor
 
@@ -19,8 +23,11 @@ fun RatingIndicator(
     rating: Int,
     modifier: Modifier = Modifier
 ) {
+    val description = stringResource(R.string.rating_star, rating)
     Row(
-        modifier = modifier
+        modifier = modifier.semantics {
+            contentDescription = description
+        }
     ) {
         repeat(5) { index ->
             Icon(

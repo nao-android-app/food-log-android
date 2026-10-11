@@ -37,7 +37,10 @@ fun AppNavHost() {
                 onSaved = {
                     showSavedSnackbar = true
                     navController.popBackStack()
-                }
+                },
+                onBackClick = {
+                    navController.popBackStack()
+                },
             )
         }
     }

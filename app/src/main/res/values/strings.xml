@@ -10,7 +10,7 @@
 
     <!-- EmptyState -->
     <string name="empty_state_title">まだ記録がありません</string>
-    <string name="empty_state_message">＋ボタンをタップして行ったお店を登録しましょう</string>
+    <string name="empty_state_message">＋ボタンをタップし\n行ったお店を登録しましょう</string>
 
     <!-- SearchBar -->
     <string name="search_hint">店舗名で検索</string>
@@ -19,7 +19,8 @@
     <string name="no_search_result">該当する店舗がありません</string>
 
     <!-- AddScreen -->
-    <string name="add_title">店舗を追加</string>
+    <string name="add_food_log_title">記録を追加</string>
+    <string name="back">戻る</string>
     <string name="store_name">店舗名（必須）</string>
     <string name="store_name_placeholder">例：メトロコーヒー 新宿店</string>
     <string name="store_name_required">店舗名を入力してください</string>

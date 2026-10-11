@@ -8,10 +8,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -24,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -41,6 +47,7 @@ import com.nao.foodlog.ui.util.formatDate
 @Composable
 fun AddRoute(
     onSaved: () -> Unit,
+    onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -72,6 +79,7 @@ fun AddRoute(
         onRatingChanged = viewModel::updateRating,
         onMemoChanged = viewModel::updateMemo,
         onSaveClick = viewModel::saveFoodLog,
+        onBackClick = onBackClick,
         snackbarHostState = snackbarHostState
     )
 }
@@ -85,6 +93,7 @@ fun AddScreen(
     onRatingChanged: (Int) -> Unit,
     onMemoChanged: (String) -> Unit,
     onSaveClick: () -> Unit,
+    onBackClick: () -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier
 ) {
@@ -96,9 +105,24 @@ fun AddScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        stringResource(R.string.add_title)
+                        text = stringResource(R.string.add_food_log_title),
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Medium
                     )
-                }
+                },
+                navigationIcon = {
+                    IconButton(
+                        onClick = onBackClick,
+                        modifier = Modifier
+                            .padding(start = MaterialTheme.spacing.sm)
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(32.dp),
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back)
+                        )
+                    }
+                },
             )
         },
         snackbarHost = {
@@ -189,6 +213,7 @@ private fun AddScreenPreview() {
             onRatingChanged = {},
             onMemoChanged = {},
             onSaveClick = {},
+            onBackClick = {},
             snackbarHostState = SnackbarHostState()
         )
     }
@@ -207,6 +232,7 @@ private fun AddScreenValidationErrorPreview() {
             onRatingChanged = {},
             onMemoChanged = {},
             onSaveClick = {},
+            onBackClick = {},
             snackbarHostState = SnackbarHostState()
         )
     }
@@ -229,6 +255,7 @@ private fun AddScreenSavingPreview() {
             onRatingChanged = {},
             onMemoChanged = {},
             onSaveClick = {},
+            onBackClick = {},
             snackbarHostState = SnackbarHostState()
         )
     }

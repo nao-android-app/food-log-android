@@ -105,7 +105,13 @@ fun HomeScreen(
         },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(text = stringResource(R.string.home_title)) }
+                title = {
+                    Text(
+                        text = stringResource(R.string.home_title),
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             )
         },
         floatingActionButton = {
@@ -223,7 +229,8 @@ private fun HomeScreenPreview() {
     FoodLogTheme {
         HomeScreen(
             uiState = HomeUiState(
-                foodLogs = previewFoodLogs
+                foodLogs = previewFoodLogs,
+                totalCount = previewFoodLogs.size
             ),
             onAddClick = {},
             onQueryChange = {},
@@ -256,7 +263,8 @@ private fun HomeScreenSearchNoResultPreview() {
         HomeScreen(
             uiState = HomeUiState(
                 query = "ラーメン",
-                foodLogs = emptyList()
+                foodLogs = emptyList(),
+                totalCount = previewFoodLogs.size
             ),
             onAddClick = {},
             onQueryChange = {},
