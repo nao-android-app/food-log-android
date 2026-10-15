@@ -8,7 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.nao.foodlog.ui.add.AddRoute
+import com.nao.foodlog.ui.add.AddFoodLogRoute
 import com.nao.foodlog.ui.home.HomeRoute
 
 @Composable
@@ -33,7 +33,7 @@ fun AppNavHost() {
         }
 
         composable(route = Screen.Add.route) {
-            AddRoute(
+            AddFoodLogRoute(
                 onSaved = {
                     showSavedSnackbar = true
                     navController.popBackStack()

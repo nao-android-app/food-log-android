@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.nao.foodlog.data.repository.FoodLogRepository
 import java.time.Clock
 
-class AddViewModelFactory(
+class AddFoodLogViewModelFactory(
     private val repository: FoodLogRepository,
     private val clock: Clock = Clock.systemDefaultZone()
 ) : ViewModelProvider.Factory {
