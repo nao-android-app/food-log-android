@@ -24,6 +24,10 @@
     <string name="store_name">店舗名（必須）</string>
     <string name="store_name_placeholder">例：メトロコーヒー 新宿店</string>
     <string name="store_name_required">店舗名を入力してください</string>
+    <string name="category">カテゴリ</string>
+    <string name="category_cafe">カフェ</string>
+    <string name="category_restaurant">飲食店</string>
+    <string name="category_other">その他</string>
     <string name="visit_date">訪問日</string>
     <string name="cancel">キャンセル</string>
     <string name="rating">評価</string>

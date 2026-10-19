@@ -1,7 +1,9 @@
 package com.nao.foodlog.ui.add
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -39,6 +42,8 @@ import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
 import com.nao.foodlog.ui.add.component.CommonOutlinedTextField
 import com.nao.foodlog.ui.add.component.RatingField
 import com.nao.foodlog.ui.add.component.VisitDateField
+import com.nao.foodlog.ui.component.CategoryChip
+import com.nao.foodlog.ui.model.CategoryType
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.ThemePreview
 import com.nao.foodlog.ui.theme.spacing
@@ -54,12 +59,12 @@ fun AddFoodLogRoute(
     val database = remember { AppDatabase.getDatabase(context) }
     val repository = remember { FoodLogRepositoryImpl(database.foodLogDao()) }
 
-    val viewModel: AddViewModel = viewModel(factory = AddFoodLogViewModelFactory(repository))
+    val viewModel: AddFoodLogViewModel = viewModel(factory = AddFoodLogViewModelFactory(repository))
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
     val saveFailedMessage = stringResource(R.string.food_log_save_failed)
-    
+
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
@@ -75,6 +80,7 @@ fun AddFoodLogRoute(
         modifier = modifier,
         uiState = uiState,
         onStoreNameChanged = viewModel::updateStoreName,
+        onCategorySelected = viewModel::updateCategory,
         onVisitDateChanged = viewModel::updateVisitDate,
         onRatingChanged = viewModel::updateRating,
         onMemoChanged = viewModel::updateMemo,
@@ -89,6 +95,7 @@ fun AddFoodLogRoute(
 fun AddFoodLogScreen(
     uiState: AddFoodLogUiState,
     onStoreNameChanged: (String) -> Unit,
+    onCategorySelected: (CategoryType?) -> Unit,
     onVisitDateChanged: (Long?) -> Unit,
     onRatingChanged: (Int) -> Unit,
     onMemoChanged: (String) -> Unit,
@@ -153,16 +160,51 @@ fun AddFoodLogScreen(
             }
 
             item {
-                VisitDateField(
-                    visitDate = visitDate,
-                    onDateSelected = onVisitDateChanged
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(top = MaterialTheme.spacing.md)
+                ) {
+                    Text(
+                        text = stringResource(R.string.category),
+                        modifier = Modifier.padding(horizontal = MaterialTheme.spacing.xs),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    FlowRow(
+                        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+                    ) {
+                        CategoryType.entries.forEach { category ->
+                            CategoryChip(
+                                category = category,
+                                isShowIcon = true,
+                                isSelected = uiState.selectedCategory == category,
+                                onClick = {
+                                    onCategorySelected(
+                                        if (uiState.selectedCategory == category) {
+                                            null
+                                        } else {
+                                            category
+                                        }
+                                    )
+                                }
+                            )
+                        }
+                    }
+                }
             }
 
             item {
                 RatingField(
                     rating = uiState.rating,
                     onRatingChanged = onRatingChanged
+                )
+            }
+
+            item {
+                VisitDateField(
+                    visitDate = visitDate,
+                    onDateSelected = onVisitDateChanged
                 )
             }
 
@@ -204,11 +246,13 @@ private fun AddFoodLogScreenPreview() {
         AddFoodLogScreen(
             uiState = AddFoodLogUiState(
                 storeName = "カフェ青空",
+                selectedCategory = CategoryType.CAFE,
                 selectedDate = System.currentTimeMillis(),
                 rating = 4,
                 memo = "テラス席からの眺めが良い。フライドポテトが揚げたてでおいしかった。"
             ),
             onStoreNameChanged = {},
+            onCategorySelected = {},
             onVisitDateChanged = {},
             onRatingChanged = {},
             onMemoChanged = {},
@@ -228,6 +272,7 @@ private fun AddFoodLogScreenValidationErrorPreview() {
                 showValidationError = true
             ),
             onStoreNameChanged = {},
+            onCategorySelected = {},
             onVisitDateChanged = {},
             onRatingChanged = {},
             onMemoChanged = {},
@@ -251,6 +296,7 @@ private fun AddFoodLogScreenSavingPreview() {
                 isSaving = true
             ),
             onStoreNameChanged = {},
+            onCategorySelected = {},
             onVisitDateChanged = {},
             onRatingChanged = {},
             onMemoChanged = {},
