@@ -9,6 +9,7 @@ data class FoodLog(
     val id: Long = 0,
     val storeName: String,
     val normalizedStoreName: String,
+    val category: String? = null,
     val visitDate: Long,
     val rating: Int,
     val memo: String

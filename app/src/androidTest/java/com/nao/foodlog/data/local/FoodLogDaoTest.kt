@@ -112,15 +112,48 @@ class FoodLogDaoTest {
         assertEquals("かふぇ青空", result.first().storeName)
     }
 
+
+    @Test
+    fun insert_カテゴリ未設定の場合はnullで保存される() = runTest {
+        dao.insert(
+            createFoodLog(
+                storeName = "カフェ青空"
+            )
+        )
+
+        val result = dao.getAll().first()
+
+        assertEquals(1, result.size)
+        assertEquals(null, result.single().category)
+    }
+
+    @Test
+    fun insert_カテゴリを設定した場合は設定値が保存される() = runTest {
+        dao.insert(
+            createFoodLog(
+                storeName = "カフェ青空",
+                category = "CAFE"
+            )
+        )
+
+        val result = dao.getAll().first()
+
+        assertEquals(1, result.size)
+        assertEquals("CAFE", result.single().category)
+    }
+
+
     private fun createFoodLog(
         storeName: String,
         normalizedStoreName: String = storeName,
+        category: String? = null,
         visitDate: Long = 1L,
         rating: Int = 4,
         memo: String = ""
     ) = FoodLog(
         storeName = storeName,
         normalizedStoreName = normalizedStoreName,
+        category = category,
         visitDate = visitDate,
         rating = rating,
         memo = memo
