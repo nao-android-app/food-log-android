@@ -32,5 +32,9 @@ enum class CategoryType(
         icon = Icons.Default.Storefront,
         backgroundColor = Color(0xFF8C4157),
         contentColor = Color.White
-    )
+    );
+
+    companion object {
+        fun fromName(name: String?) = entries.find { it.name == name }
+    }
 }
