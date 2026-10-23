@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.nao.foodlog.data.local.entity.FoodLog
 import com.nao.foodlog.data.repository.FoodLogRepository
 import com.nao.foodlog.data.search.normalizeSearchQuery
+import com.nao.foodlog.ui.model.CategoryType
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -15,7 +16,7 @@ import java.time.Clock
 import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
 
-class AddViewModel(
+class AddFoodLogViewModel(
     private val repository: FoodLogRepository,
     // テスト時に日時を設定可能にするため、
     // 現在日時を直接取得する代わりにClockを注入する
@@ -46,6 +47,12 @@ class AddViewModel(
     fun updateVisitDate(value: Long?) {
         _uiState.update {
             it.copy(selectedDate = value)
+        }
+    }
+
+    fun updateCategory(value: CategoryType?) {
+        _uiState.update {
+            it.copy(selectedCategory = value)
         }
     }
 
@@ -85,6 +92,7 @@ class AddViewModel(
                     FoodLog(
                         storeName = state.storeName,
                         normalizedStoreName = normalizeSearchQuery(state.storeName),
+                        category = state.selectedCategory?.name,
                         visitDate = selectedDate,
                         rating = state.rating,
                         memo = state.memo

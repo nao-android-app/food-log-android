@@ -1,9 +1,12 @@
 package com.nao.foodlog.ui.home
 
+import com.nao.foodlog.ui.model.CategoryType
+
 internal val previewFoodLogs = listOf(
     FoodLogUiModel(
         id = 1,
         storeName = "中華麺工房 麺乃国 新宿店",
+        category = CategoryType.RESTAURANT,
         visitedDate = "2026/09/01",
         rating = 4,
         memo = "30分ほど並んだ。開店前が狙い目。"
@@ -11,6 +14,7 @@ internal val previewFoodLogs = listOf(
     FoodLogUiModel(
         id = 2,
         storeName = "喫茶マリー",
+        category = CategoryType.CAFE,
         visitedDate = "2026/06/07",
         rating = 5,
         memo = "浅煎りのハンドドリップがすごくフルーティーで好み。ショートケーキが" +
@@ -18,7 +22,8 @@ internal val previewFoodLogs = listOf(
     ),
     FoodLogUiModel(
         id = 3,
-        storeName = "BAKERY&CAFE GREEN",
+        storeName = "BAKERY GREEN",
+        category = CategoryType.OTHER,
         visitedDate = "2026/06/10",
         rating = 3,
         memo = ""

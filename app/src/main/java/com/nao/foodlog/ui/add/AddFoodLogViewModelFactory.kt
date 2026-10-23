@@ -13,9 +13,9 @@ class AddFoodLogViewModelFactory(
     override fun <T : ViewModel> create(
         modelClass: Class<T>
     ): T {
-        if (modelClass.isAssignableFrom(AddViewModel::class.java)) {
+        if (modelClass.isAssignableFrom(AddFoodLogViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return AddViewModel(
+            return AddFoodLogViewModel(
                 repository = repository,
                 clock = clock
             ) as T

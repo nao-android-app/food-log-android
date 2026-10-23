@@ -192,9 +192,7 @@ private fun LazyListScope.foodLogContent(
     when {
         uiState.isEmptyState -> {
             item {
-                EmptyState(
-                    modifier = Modifier.fillParentMaxSize()
-                )
+                EmptyState()
             }
         }
 
