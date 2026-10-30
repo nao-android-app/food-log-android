@@ -1,6 +1,7 @@
 package com.nao.foodlog.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -28,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -147,7 +150,7 @@ fun HomeScreen(
                 MaterialTheme.spacing.md
             )
         ) {
-            if (!uiState.isEmptyState) {
+            if (uiState.isNoResult || uiState.isContent) {
                 item {
                     FoodLogSearchBar(
                         value = searchValue,
@@ -180,23 +183,34 @@ fun HomeScreen(
             }
 
             foodLogContent(
-                uiState = uiState
+                contentState = uiState.contentState
             )
         }
     }
 }
 
 private fun LazyListScope.foodLogContent(
-    uiState: HomeUiState
+    contentState: HomeContentState
 ) {
-    when {
-        uiState.isEmptyState -> {
+    when (contentState) {
+        HomeContentState.Loading -> {
+            item {
+                Box(
+                    modifier = Modifier.fillParentMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+        }
+
+        HomeContentState.Empty -> {
             item {
                 EmptyState()
             }
         }
 
-        uiState.foodLogs.isEmpty() -> {
+        HomeContentState.NoResult -> {
             item {
                 Text(
                     modifier = Modifier
@@ -210,9 +224,9 @@ private fun LazyListScope.foodLogContent(
             }
         }
 
-        else -> {
+        is HomeContentState.Content -> {
             items(
-                items = uiState.foodLogs,
+                items = contentState.foodLogs,
                 key = { it.id }
             ) {
                 FoodLogItem(it)
@@ -227,8 +241,11 @@ private fun HomeScreenPreview() {
     FoodLogTheme {
         HomeScreen(
             uiState = HomeUiState(
-                foodLogs = previewFoodLogs,
-                totalCount = previewFoodLogs.size
+                contentState = HomeContentState.Content(
+                    foodLogs = previewFoodLogs
+                ),
+                totalCount = previewFoodLogs.size,
+                resultCount = previewFoodLogs.size
             ),
             onAddClick = {},
             onQueryChange = {},
@@ -244,7 +261,7 @@ private fun HomeScreenEmptyPreview() {
     FoodLogTheme {
         HomeScreen(
             uiState = HomeUiState(
-                foodLogs = emptyList()
+                contentState = HomeContentState.Empty
             ),
             onAddClick = {},
             onQueryChange = {},
@@ -261,9 +278,24 @@ private fun HomeScreenSearchNoResultPreview() {
         HomeScreen(
             uiState = HomeUiState(
                 query = "ラーメン",
-                foodLogs = emptyList(),
-                totalCount = previewFoodLogs.size
+                contentState = HomeContentState.NoResult,
+                totalCount = previewFoodLogs.size,
+                resultCount = 0
             ),
+            onAddClick = {},
+            onQueryChange = {},
+            showSavedSnackbar = false,
+            onSnackbarShown = {}
+        )
+    }
+}
+
+@ThemePreview
+@Composable
+private fun HomeScreenLoadingPreview() {
+    FoodLogTheme {
+        HomeScreen(
+            uiState = HomeUiState(),
             onAddClick = {},
             onQueryChange = {},
             showSavedSnackbar = false,

@@ -2,6 +2,7 @@ package com.nao.foodlog.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nao.foodlog.data.local.entity.FoodLog
 import com.nao.foodlog.data.repository.FoodLogRepository
 import com.nao.foodlog.data.search.normalizeSearchQuery
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -39,7 +40,11 @@ class HomeViewModel(
     ) { allFoodLogs, (query, searchResult) ->
         HomeUiState(
             query = query,
-            foodLogs = searchResult.map { it.toUiModel() },
+            contentState = resolveContentState(
+                query = query,
+                allFoodLogs = allFoodLogs,
+                foodLogs = searchResult.map { it.toUiModel() }
+            ),
             totalCount = allFoodLogs.size,
             resultCount = searchResult.size
         )
@@ -51,5 +56,25 @@ class HomeViewModel(
 
     fun updateQuery(value: String) {
         query.update { value }
+    }
+
+    private fun resolveContentState(
+        query: String,
+        allFoodLogs: List<FoodLog>,
+        foodLogs: List<FoodLogUiModel>
+    ): HomeContentState {
+        return when {
+            allFoodLogs.isEmpty() && query.isBlank() -> {
+                HomeContentState.Empty
+            }
+
+            foodLogs.isEmpty() -> {
+                HomeContentState.NoResult
+            }
+
+            else -> {
+                HomeContentState.Content(foodLogs)
+            }
+        }
     }
 }
