@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -31,15 +30,36 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun 初期状態はローディングになる() {
+        assertEquals(
+            HomeContentState.Loading,
+            viewModel.uiState.value.contentState
+        )
+    }
+
+    @Test
+    fun 登録データが存在しない場合_Empty状態になる() = runTest {
+        val result = viewModel.uiState.first {
+            it.contentState == HomeContentState.Empty
+        }
+
+        assertEquals(
+            HomeContentState.Empty,
+            result.contentState
+        )
+    }
+
+    @Test
     fun クエリが空の場合_全ての飲食店ログを取得できる() = runTest {
         insertSampleFoodLogs()
 
-        val result = viewModel.uiState.first {
-            it.query.isEmpty() && it.foodLogs.size == 2
+        val result = awaitUiState {
+            it.query.isEmpty() && it.isContent
         }
 
-        assertEquals("カフェ青空", result.foodLogs[0].storeName)
-        assertEquals("喫茶こもれび", result.foodLogs[1].storeName)
+        val foodLogs = (result.contentState as HomeContentState.Content).foodLogs
+        assertEquals("カフェ青空", foodLogs[0].storeName)
+        assertEquals("喫茶こもれび", foodLogs[1].storeName)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -65,11 +85,12 @@ class HomeViewModelTest {
         insertSampleFoodLogs()
 
         viewModel.updateQuery("青空")
-        val result = viewModel.uiState.first {
-            it.query == "青空" && it.foodLogs.size == 1
+        val result = awaitUiState {
+            it.query == "青空" && it.isContent
         }
 
-        assertEquals("カフェ青空", result.foodLogs.first().storeName)
+        val foodLogs = (result.contentState as HomeContentState.Content).foodLogs
+        assertEquals("カフェ青空", foodLogs.first().storeName)
     }
 
     @Test
@@ -77,11 +98,12 @@ class HomeViewModelTest {
         insertSampleFoodLogs()
 
         viewModel.updateQuery("ラーメン")
-        val result = viewModel.uiState.first {
-            it.query == "ラーメン" && it.foodLogs.isEmpty()
+        val result = awaitUiState {
+            it.query == "ラーメン" && it.isNoResult
         }
 
-        assertTrue(result.foodLogs.isEmpty())
+        assertEquals(HomeContentState.NoResult, result.contentState)
+        assertEquals(0, result.resultCount)
     }
 
     @Test
@@ -89,25 +111,26 @@ class HomeViewModelTest {
         insertSampleFoodLogs()
 
         viewModel.updateQuery("青空")
-        viewModel.uiState.first {
-            it.query == "青空" && it.foodLogs.size == 1
+        awaitUiState {
+            it.query == "青空" && it.isContent
         }
 
         viewModel.updateQuery("")
-        val result = viewModel.uiState.first {
-            it.query.isEmpty() && it.foodLogs.size == 2
+        val result = awaitUiState {
+            it.query.isEmpty() && it.isContent
         }
 
-        assertEquals("カフェ青空", result.foodLogs[0].storeName)
-        assertEquals("喫茶こもれび", result.foodLogs[1].storeName)
+        val foodLogs = (result.contentState as HomeContentState.Content).foodLogs
+        assertEquals("カフェ青空", foodLogs[0].storeName)
+        assertEquals("喫茶こもれび", foodLogs[1].storeName)
     }
 
     @Test
     fun 全件登録されている場合_全体件数を取得できる() = runTest {
         insertSampleFoodLogs()
 
-        val result = viewModel.uiState.first {
-            it.foodLogs.size == 2
+        val result = awaitUiState {
+            it.isContent
         }
 
         assertEquals(2, result.totalCount)
@@ -119,10 +142,9 @@ class HomeViewModelTest {
 
         viewModel.updateQuery("青空")
 
-        val result = viewModel.uiState.first {
-            it.query == "青空" && it.foodLogs.size == 1
+        val result = awaitUiState {
+            it.query == "青空" && it.isContent
         }
-
         assertEquals(1, result.resultCount)
         assertEquals(2, result.totalCount)
     }
@@ -133,10 +155,9 @@ class HomeViewModelTest {
 
         viewModel.updateQuery("ラーメン")
 
-        val result = viewModel.uiState.first {
-            it.query == "ラーメン" && it.foodLogs.isEmpty()
+        val result = awaitUiState {
+            it.query == "ラーメン" && it.isNoResult
         }
-
         assertEquals(0, result.resultCount)
         assertEquals(2, result.totalCount)
     }
@@ -147,11 +168,11 @@ class HomeViewModelTest {
 
         viewModel.updateQuery("かふぇ")
 
-        val result = viewModel.uiState.first {
-            it.query == "かふぇ" && it.foodLogs.size == 1
+        val result = awaitUiState {
+            it.query == "かふぇ" && it.isContent
         }
-
-        assertEquals("カフェ青空", result.foodLogs.first().storeName)
+        val foodLogs = (result.contentState as HomeContentState.Content).foodLogs
+        assertEquals("カフェ青空", foodLogs.first().storeName)
     }
 
     @Test
@@ -160,11 +181,11 @@ class HomeViewModelTest {
 
         viewModel.updateQuery(" 青空 ")
 
-        val result = viewModel.uiState.first {
-            it.query == " 青空 " && it.foodLogs.size == 1
+        val result = awaitUiState {
+            it.query == " 青空 " && it.isContent
         }
-
-        assertEquals("カフェ青空", result.foodLogs.first().storeName)
+        val foodLogs = (result.contentState as HomeContentState.Content).foodLogs
+        assertEquals("カフェ青空", foodLogs.first().storeName)
     }
 
     private fun insertSampleFoodLogs() {
@@ -188,5 +209,13 @@ class HomeViewModelTest {
                 )
             )
         )
+    }
+
+    private suspend fun awaitUiState(
+        predicate: (HomeUiState) -> Boolean
+    ): HomeUiState {
+        return viewModel.uiState.first {
+            it.contentState != HomeContentState.Loading && predicate(it)
+        }
     }
 }
