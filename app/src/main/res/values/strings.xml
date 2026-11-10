@@ -8,6 +8,13 @@
     <string name="food_log_count">全%1$d件</string>
     <string name="food_log_search_result_count">%1$d件 / 全%2$d件</string>
 
+    <!-- FoodLogItem -->
+    <string name="food_log_item_store_name_description">%1$sの記録。</string>
+    <string name="food_log_item_category_description">カテゴリ：%1$s。</string>
+    <string name="food_log_item_rating_description">評価：%1$d / 5。</string>
+    <string name="food_log_item_visited_date_description">訪問日：%1$s。</string>
+    <string name="food_log_item_memo_description">メモ：%1$s。</string>
+
     <!-- EmptyState -->
     <string name="empty_state_title">まだ記録がありません</string>
     <string name="empty_state_message">＋ボタンをタップし\n行ったお店を登録しましょう</string>
