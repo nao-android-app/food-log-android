@@ -1,3 +1,4 @@
+
 package com.nao.foodlog.ui.add.component
 
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nao.foodlog.R
@@ -22,7 +26,7 @@ import com.nao.foodlog.ui.theme.RatingColor
 import com.nao.foodlog.ui.theme.spacing
 
 @Composable
-fun RatingField(
+fun RatingSelector(
     rating: Int,
     onRatingChanged: (Int) -> Unit,
     modifier: Modifier = Modifier
@@ -33,16 +37,26 @@ fun RatingField(
     ) {
         Text(
             text = stringResource(R.string.rating),
-            modifier = Modifier.padding(horizontal = MaterialTheme.spacing.xs),
+            modifier = Modifier.padding(
+                horizontal = MaterialTheme.spacing.xs
+            ),
             style = MaterialTheme.typography.bodyMedium
         )
 
         repeat(5) { index ->
             val star = index + 1
-
+            val isSelected = rating == star
+            val starDescription = stringResource(
+                R.string.rating_star,
+                star
+            )
             IconButton(
                 onClick = {
                     onRatingChanged(star)
+                },
+                modifier = Modifier.semantics {
+                    contentDescription = starDescription
+                    selected = isSelected
                 }
             ) {
                 Icon(
@@ -52,7 +66,7 @@ fun RatingField(
                     } else {
                         Icons.Outlined.Star
                     },
-                    contentDescription = stringResource(R.string.rating_star, star),
+                    contentDescription = null,
                     tint = if (star <= rating) {
                         RatingColor
                     } else {
@@ -66,9 +80,9 @@ fun RatingField(
 
 @Preview(showBackground = true)
 @Composable
-private fun RatingFieldPreview() {
+private fun RatingSelectorPreview() {
     FoodLogTheme {
-        RatingField(
+        RatingSelector(
             rating = 3,
             onRatingChanged = {}
         )

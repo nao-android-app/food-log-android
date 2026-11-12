@@ -23,7 +23,10 @@ fun RatingIndicator(
     rating: Int,
     modifier: Modifier = Modifier
 ) {
-    val description = stringResource(R.string.rating_star, rating)
+    val description = stringResource(
+        R.string.food_log_item_rating_description,
+        rating
+    )
     Row(
         modifier = modifier.semantics {
             contentDescription = description

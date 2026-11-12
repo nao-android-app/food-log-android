@@ -38,7 +38,7 @@
     <string name="visit_date">訪問日</string>
     <string name="cancel">キャンセル</string>
     <string name="rating">評価</string>
-    <string name="rating_star">%1$dつ星</string>
+    <string name="rating_star">評価を%1$d / 5に設定</string>
     <string name="memo">メモ</string>
     <string name="memo_placeholder">メモを入力</string>
     <string name="save">保存</string>

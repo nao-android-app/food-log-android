@@ -43,7 +43,7 @@ import com.nao.foodlog.R
 import com.nao.foodlog.data.local.AppDatabase
 import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
 import com.nao.foodlog.ui.add.component.CommonOutlinedTextField
-import com.nao.foodlog.ui.add.component.RatingField
+import com.nao.foodlog.ui.add.component.RatingSelector
 import com.nao.foodlog.ui.add.component.VisitDateField
 import com.nao.foodlog.ui.component.CategoryChip
 import com.nao.foodlog.ui.model.CategoryType
@@ -203,7 +203,7 @@ fun AddFoodLogScreen(
             }
 
             item {
-                RatingField(
+                RatingSelector(
                     rating = uiState.rating,
                     onRatingChanged = onRatingChanged
                 )
