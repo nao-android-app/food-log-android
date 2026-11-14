@@ -36,6 +36,8 @@
     <string name="category_restaurant">飲食店</string>
     <string name="category_other">その他</string>
     <string name="visit_date">訪問日</string>
+    <string name="visit_date_field_description">訪問日：%1$s。</string>
+    <string name="visit_date_field_select">日付を選択する</string>
     <string name="cancel">キャンセル</string>
     <string name="rating">評価</string>
     <string name="rating_star">評価を%1$d / 5に設定</string>
