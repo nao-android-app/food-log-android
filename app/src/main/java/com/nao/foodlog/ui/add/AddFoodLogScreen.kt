@@ -162,7 +162,7 @@ fun AddFoodLogScreen(
                     supportingText = if (uiState.storeNameError) {
                         stringResource(R.string.store_name_required)
                     } else {
-                        null
+                        ""
                     }
                 )
             }
