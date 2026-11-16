@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -45,7 +46,7 @@ import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
 import com.nao.foodlog.ui.add.component.CommonOutlinedTextField
 import com.nao.foodlog.ui.add.component.RatingSelector
 import com.nao.foodlog.ui.add.component.VisitDateField
-import com.nao.foodlog.ui.component.CategoryChip
+import com.nao.foodlog.ui.component.SelectableCategoryChip
 import com.nao.foodlog.ui.model.CategoryType
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.ThemePreview
@@ -179,21 +180,18 @@ fun AddFoodLogScreen(
                         style = MaterialTheme.typography.bodyMedium
                     )
                     FlowRow(
+                        modifier = Modifier.selectableGroup(),
                         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
-                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
                     ) {
                         CategoryType.entries.forEach { category ->
-                            CategoryChip(
+                            val isSelected = uiState.selectedCategory == category
+                            SelectableCategoryChip(
                                 category = category,
-                                isShowIcon = true,
-                                isSelected = uiState.selectedCategory == category,
+                                isSelected = isSelected,
                                 onClick = {
                                     onCategorySelected(
-                                        if (uiState.selectedCategory == category) {
-                                            null
-                                        } else {
-                                            category
-                                        }
+                                        if (isSelected) null else category
                                     )
                                 }
                             )
