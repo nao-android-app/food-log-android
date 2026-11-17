@@ -1,13 +1,12 @@
-package com.nao.foodlog.ui.home
+package com.nao.foodlog.ui.home.component
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.input.TextFieldValue
-import com.nao.foodlog.ui.home.component.FoodLogSearchBar
 import com.nao.foodlog.ui.theme.FoodLogTheme
-import org.junit.Assert.assertEquals
+import org.junit.Assert
 import org.junit.Rule
 import org.junit.Test
 
@@ -36,7 +35,7 @@ class FoodLogSearchBarTest {
             .assertIsDisplayed()
             .performClick()
 
-        assertEquals(
+        Assert.assertEquals(
             "",
             clearedValue?.text
         )
