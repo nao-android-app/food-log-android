@@ -11,8 +11,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.nao.foodlog.R
 import com.nao.foodlog.ui.component.CategoryChip
 import com.nao.foodlog.ui.home.FoodLogUiModel
 import com.nao.foodlog.ui.home.previewFoodLogs
@@ -25,8 +29,13 @@ fun FoodLogItem(
     foodLog: FoodLogUiModel,
     modifier: Modifier = Modifier
 ) {
+    val contentDescription = foodLog.toContentDescription()
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .clearAndSetSemantics {
+                this.contentDescription = contentDescription
+            },
         elevation = CardDefaults.elevatedCardElevation(
             defaultElevation = 6.dp
         )
@@ -81,6 +90,54 @@ fun FoodLogItem(
     }
 }
 
+@Composable
+private fun FoodLogUiModel.toContentDescription(): String {
+    val categoryDescription = category?.let {
+        stringResource(it.labelResId)
+    }
+
+    return buildString {
+        append(
+            stringResource(
+                R.string.food_log_item_store_name_description,
+                storeName
+            )
+        )
+
+        categoryDescription?.let {
+            append(
+                stringResource(
+                    R.string.food_log_item_category_description,
+                    it
+                )
+            )
+        }
+
+        append(
+            stringResource(
+                R.string.food_log_item_rating_description,
+                rating
+            )
+        )
+
+        append(
+            stringResource(
+                R.string.food_log_item_visited_date_description,
+                visitedDate
+            )
+        )
+
+        if (memo.isNotBlank()) {
+            append(
+                stringResource(
+                    R.string.food_log_item_memo_description,
+                    memo
+                )
+            )
+        }
+    }
+}
+
 @ThemePreview
 @Composable
 private fun FoodLogItemPreview() {
@@ -114,7 +171,7 @@ private fun FoodLogItemLongMemoPreview() {
         FoodLogItem(
             foodLog = previewFoodLogs.first().copy(
                 memo = "友人と訪問。食券機は現金のみ支払い可能。" +
-                        "30分ほど並んだので回転前が狙い目。"
+                        "30分ほど並んだので開店前が狙い目。"
             ),
             modifier = Modifier.padding(MaterialTheme.spacing.lg)
         )

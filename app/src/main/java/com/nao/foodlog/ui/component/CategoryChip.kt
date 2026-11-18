@@ -1,11 +1,11 @@
 package com.nao.foodlog.ui.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nao.foodlog.ui.model.CategoryType
@@ -23,12 +24,31 @@ import com.nao.foodlog.ui.theme.ThemePreview
 import com.nao.foodlog.ui.theme.spacing
 
 @Composable
+fun SelectableCategoryChip(
+    category: CategoryType,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    isShowIcon: Boolean = true
+) {
+    CategoryChip(
+        modifier = modifier.selectable(
+            selected = isSelected,
+            role = Role.RadioButton,
+            onClick = onClick
+        ),
+        category = category,
+        isShowIcon = isShowIcon,
+        isSelected = isSelected
+    )
+}
+
+@Composable
 fun CategoryChip(
     modifier: Modifier = Modifier,
     category: CategoryType,
     isShowIcon: Boolean,
-    isSelected: Boolean = true,
-    onClick: (() -> Unit)? = null,
+    isSelected: Boolean = true
 ) {
     val labelPadding = if (isShowIcon) 8.dp else 6.dp
     val shape = RoundedCornerShape(if (isShowIcon) 8.dp else 6.dp)
@@ -40,10 +60,6 @@ fun CategoryChip(
     }
     Row(
         modifier = modifier
-            .clickable(
-                enabled = onClick != null,
-                onClick = { onClick?.invoke() }
-            )
             .background(
                 color = backgroundColor,
                 shape = shape
@@ -100,8 +116,7 @@ private fun CategoryChipPreviewWithoutIcon() {
             CategoryChip(
                 modifier = Modifier.padding(MaterialTheme.spacing.sm),
                 category = CategoryType.CAFE,
-                isShowIcon = false,
-                isSelected = true
+                isShowIcon = false
             )
         }
     }
