@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nao.foodlog.R
 import com.nao.foodlog.ui.component.CategoryChip
+import com.nao.foodlog.ui.component.RatingIndicator
 import com.nao.foodlog.ui.home.FoodLogUiModel
 import com.nao.foodlog.ui.home.previewFoodLogs
 import com.nao.foodlog.ui.theme.FoodLogTheme
