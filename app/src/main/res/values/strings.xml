@@ -10,10 +10,18 @@
 
     <!-- FoodLogItem -->
     <string name="food_log_item_store_name_description">%1$sの記録。</string>
-    <string name="food_log_item_category_description">カテゴリ：%1$s。</string>
-    <string name="food_log_item_rating_description">評価：%1$d / 5。</string>
     <string name="food_log_item_visited_date_description">訪問日：%1$s。</string>
     <string name="food_log_item_memo_description">メモ：%1$s。</string>
+
+    <!-- FoodLog accessibility -->
+    <string name="food_log_store_name_description">店舗名：%1$s。</string>
+    <string name="food_log_category_description">カテゴリ：%1$s。</string>
+    <string name="food_log_rating_description">評価：%1$d / 5。</string>
+
+    <!-- Category -->
+    <string name="category_cafe">カフェ</string>
+    <string name="category_restaurant">飲食店</string>
+    <string name="category_other">その他</string>
 
     <!-- EmptyState -->
     <string name="empty_state_title">まだ記録がありません</string>
@@ -25,20 +33,15 @@
     <string name="search_clear_content_description">検索条件をクリア</string>
     <string name="no_search_result">該当する店舗がありません</string>
 
-    <!-- AddScreen -->
+    <!-- AddFoodLogScreen -->
     <string name="add_food_log_title">記録を追加</string>
-    <string name="back">戻る</string>
     <string name="store_name">店舗名（必須）</string>
     <string name="store_name_placeholder">例：メトロコーヒー 新宿店</string>
     <string name="store_name_required">店舗名を入力してください</string>
     <string name="category">カテゴリ</string>
-    <string name="category_cafe">カフェ</string>
-    <string name="category_restaurant">飲食店</string>
-    <string name="category_other">その他</string>
     <string name="visit_date">訪問日</string>
     <string name="visit_date_field_description">訪問日：%1$s。</string>
     <string name="visit_date_field_select">日付を選択する</string>
-    <string name="cancel">キャンセル</string>
     <string name="rating">評価</string>
     <string name="rating_star">評価を%1$d / 5に設定</string>
     <string name="memo">メモ</string>
@@ -47,4 +50,16 @@
     <string name="saving">保存中…</string>
     <string name="food_log_saved">記録を追加しました</string>
     <string name="food_log_save_failed">保存に失敗しました</string>
+
+    <!-- FoodLogDetailScreen -->
+    <string name="food_log_detail_title">記録詳細</string>
+    <string name="food_log_edit">記録を編集</string>
+    <string name="food_log_delete">記録を削除</string>
+    <string name="food_log_delete_confirm_title">記録を削除しますか？</string>
+    <string name="food_log_delete_confirm_message">削除した記録は元に戻せません。</string>
+    <string name="food_log_delete_confirm">削除</string>
+
+    <!-- Common -->
+    <string name="back">戻る</string>
+    <string name="cancel">キャンセル</string>
 </resources>

@@ -25,7 +25,7 @@ fun RatingIndicator(
     iconSize: Dp = 20.dp
 ) {
     val description = stringResource(
-        R.string.food_log_item_rating_description,
+        R.string.food_log_rating_description,
         rating
     )
     Row(

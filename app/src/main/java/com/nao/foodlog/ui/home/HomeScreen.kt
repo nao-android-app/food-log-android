@@ -49,6 +49,7 @@ import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
 import com.nao.foodlog.ui.home.component.EmptyState
 import com.nao.foodlog.ui.home.component.FoodLogItem
 import com.nao.foodlog.ui.home.component.FoodLogSearchBar
+import com.nao.foodlog.ui.preview.previewFoodLogs
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.ThemePreview
 import com.nao.foodlog.ui.theme.spacing
