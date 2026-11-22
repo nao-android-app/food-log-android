@@ -4,8 +4,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import com.nao.foodlog.ui.home.FoodLogUiModel
 import com.nao.foodlog.ui.model.CategoryType
+import com.nao.foodlog.ui.model.FoodLogUiModel
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import org.junit.Rule
 import org.junit.Test

@@ -1,6 +1,7 @@
 package com.nao.foodlog.ui.home
 
 import com.nao.foodlog.data.local.entity.FoodLog
+import com.nao.foodlog.ui.mapper.toUiModel
 import com.nao.foodlog.ui.model.CategoryType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

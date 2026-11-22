@@ -1,7 +1,7 @@
 package com.nao.foodlog.ui.preview
 
-import com.nao.foodlog.ui.home.FoodLogUiModel
 import com.nao.foodlog.ui.model.CategoryType
+import com.nao.foodlog.ui.model.FoodLogUiModel
 
 internal val previewFoodLogs = listOf(
     FoodLogUiModel(

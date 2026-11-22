@@ -57,7 +57,7 @@ import androidx.compose.ui.unit.dp
 import com.nao.foodlog.R
 import com.nao.foodlog.ui.component.CategoryChip
 import com.nao.foodlog.ui.component.RatingIndicator
-import com.nao.foodlog.ui.home.FoodLogUiModel
+import com.nao.foodlog.ui.model.FoodLogUiModel
 import com.nao.foodlog.ui.preview.previewFoodLogs
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.ThemePreview

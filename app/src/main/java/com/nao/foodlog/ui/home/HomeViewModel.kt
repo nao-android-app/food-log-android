@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.nao.foodlog.data.local.entity.FoodLog
 import com.nao.foodlog.data.repository.FoodLogRepository
 import com.nao.foodlog.data.search.normalizeSearchQuery
+import com.nao.foodlog.ui.mapper.toUiModel
+import com.nao.foodlog.ui.model.FoodLogUiModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
