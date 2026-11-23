@@ -5,4 +5,9 @@ sealed class Screen(
 ) {
     data object Home : Screen("home")
     data object Add : Screen("add")
+    data object Detail : Screen("detail/{foodLogId}") {
+        fun createRoute(foodLogId: Long): String {
+            return "detail/$foodLogId"
+        }
+    }
 }

@@ -38,6 +38,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -54,7 +56,11 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nao.foodlog.R
+import com.nao.foodlog.data.local.AppDatabase
+import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
 import com.nao.foodlog.ui.component.CategoryChip
 import com.nao.foodlog.ui.component.RatingIndicator
 import com.nao.foodlog.ui.model.FoodLogUiModel
@@ -63,10 +69,69 @@ import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.ThemePreview
 import com.nao.foodlog.ui.theme.spacing
 
+@Composable
+fun FoodLogDetailRoute(
+    foodLogId: Long,
+    onDeleted: () -> Unit,
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val database = remember {
+        AppDatabase.getDatabase(context)
+    }
+    val repository = remember {
+        FoodLogRepositoryImpl(database.foodLogDao())
+    }
+
+    val viewModel: FoodLogDetailViewModel = viewModel(
+        key = "FoodLogDetailViewModel_$foodLogId",
+        factory = FoodLogDetailViewModelFactory(
+            repository = repository,
+            foodLogId = foodLogId
+        )
+    )
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val deleteFailedMessage = stringResource(R.string.food_log_delete_failed)
+
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                FoodLogDetailEvent.Deleted -> {
+                    onDeleted()
+                }
+
+                FoodLogDetailEvent.DeleteFailed -> {
+                    snackbarHostState.showSnackbar(
+                        message = deleteFailedMessage
+                    )
+                }
+            }
+        }
+    }
+
+    uiState.foodLog?.let { foodLog ->
+        FoodLogDetailScreen(
+            foodLog = foodLog,
+            isDeleting = uiState.isDeleting,
+            onBackClick = onBackClick,
+            onEditClick = {
+                // TODO: 編集機能は後続のコミットで実装
+            },
+            onDeleteClick = viewModel::deleteFoodLog,
+            snackbarHostState = snackbarHostState,
+            modifier = modifier
+        )
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FoodLogDetailScreen(
     foodLog: FoodLogUiModel,
+    isDeleting: Boolean,
     onBackClick: () -> Unit,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
@@ -132,6 +197,7 @@ fun FoodLogDetailScreen(
     ) { innerPadding ->
         FoodLogDetailContent(
             foodLog = foodLog,
+            isDeleting = isDeleting,
             onDeleteClick = {
                 showDeleteDialog = true
             },
@@ -155,6 +221,7 @@ fun FoodLogDetailScreen(
 @Composable
 private fun FoodLogDetailContent(
     foodLog: FoodLogUiModel,
+    isDeleting: Boolean,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -173,6 +240,7 @@ private fun FoodLogDetailContent(
         )
 
         DeleteFoodLogButton(
+            isDeleting = isDeleting,
             onClick = onDeleteClick
         )
     }
@@ -223,6 +291,7 @@ private fun FoodLogDetailCard(foodLog: FoodLogUiModel) {
             HorizontalDivider()
 
             FlowRow(
+                modifier = Modifier.semantics(mergeDescendants = true) {},
                 horizontalArrangement = Arrangement.spacedBy(
                     MaterialTheme.spacing.sm
                 ),
@@ -241,7 +310,9 @@ private fun FoodLogDetailCard(foodLog: FoodLogUiModel) {
 
             if (foodLog.memo.isNotBlank()) {
                 HorizontalDivider()
-                Column {
+                Column(
+                    modifier = Modifier.semantics(mergeDescendants = true) {}
+                ) {
                     Text(
                         text = stringResource(R.string.memo),
                         style = MaterialTheme.typography.bodySmall
@@ -257,11 +328,14 @@ private fun FoodLogDetailCard(foodLog: FoodLogUiModel) {
 }
 
 @Composable
-private fun DeleteFoodLogButton(onClick: () -> Unit) {
+private fun DeleteFoodLogButton(
+    isDeleting: Boolean,
+    onClick: () -> Unit
+) {
     OutlinedButton(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        enabled = true,
+        enabled = !isDeleting,
         colors = ButtonDefaults.outlinedButtonColors().copy(
             contentColor = MaterialTheme.colorScheme.primary
         ),
@@ -270,7 +344,15 @@ private fun DeleteFoodLogButton(onClick: () -> Unit) {
             color = MaterialTheme.colorScheme.primary
         )
     ) {
-        Text(stringResource(R.string.food_log_delete))
+        Text(
+            stringResource(
+                if (isDeleting) {
+                    R.string.deleting
+                } else {
+                    R.string.food_log_delete
+                }
+            )
+        )
     }
 }
 
@@ -350,6 +432,7 @@ private fun FoodLogDetailScreenPreview() {
     FoodLogTheme {
         FoodLogDetailScreen(
             foodLog = previewFoodLogs.first(),
+            isDeleting = false,
             onBackClick = {},
             onEditClick = {},
             onDeleteClick = {},
@@ -364,6 +447,7 @@ private fun FoodLogDetailScreenPreviewWithLongData() {
     FoodLogTheme {
         FoodLogDetailScreen(
             foodLog = previewFoodLogs[1],
+            isDeleting = false,
             onBackClick = {},
             onEditClick = {},
             onDeleteClick = {},
@@ -378,6 +462,7 @@ private fun FoodLogDetailScreenPreviewWithLongMemo() {
     FoodLogTheme {
         FoodLogDetailScreen(
             foodLog = previewFoodLogs[2],
+            isDeleting = false,
             onBackClick = {},
             onEditClick = {},
             onDeleteClick = {},

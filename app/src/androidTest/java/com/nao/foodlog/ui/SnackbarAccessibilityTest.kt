@@ -28,7 +28,7 @@ class SnackbarAccessibilityTest {
                     ),
                     onAddClick = {},
                     onQueryChange = {},
-                    showSavedSnackbar = true,
+                    snackbarEvent = HomeSnackbarEvent.Saved,
                     onSnackbarShown = {}
                 )
             }

@@ -58,6 +58,9 @@
     <string name="food_log_delete_confirm_title">記録を削除しますか？</string>
     <string name="food_log_delete_confirm_message">削除した記録は元に戻せません。</string>
     <string name="food_log_delete_confirm">削除</string>
+    <string name="food_log_deleted">記録を削除しました</string>
+    <string name="food_log_delete_failed">削除に失敗しました</string>
+    <string name="deleting">削除中…</string>
 
     <!-- Common -->
     <string name="back">戻る</string>
