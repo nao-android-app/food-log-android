@@ -6,6 +6,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import com.nao.foodlog.navigation.HomeSnackbarEvent
 import com.nao.foodlog.ui.home.HomeContentState
 import com.nao.foodlog.ui.home.HomeScreen
 import com.nao.foodlog.ui.home.HomeUiState
@@ -13,6 +14,7 @@ import com.nao.foodlog.ui.theme.FoodLogTheme
 import org.junit.Rule
 import org.junit.Test
 
+@Suppress("NonAsciiCharacters")
 class SnackbarAccessibilityTest {
 
     @get:Rule
@@ -26,6 +28,7 @@ class SnackbarAccessibilityTest {
                     uiState = HomeUiState(
                         contentState = HomeContentState.Empty
                     ),
+                    onFoodLogClick = {},
                     onAddClick = {},
                     onQueryChange = {},
                     snackbarEvent = HomeSnackbarEvent.Saved,

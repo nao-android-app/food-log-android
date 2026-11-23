@@ -46,6 +46,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nao.foodlog.R
 import com.nao.foodlog.data.local.AppDatabase
 import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
+import com.nao.foodlog.navigation.HomeSnackbarEvent
 import com.nao.foodlog.ui.home.component.EmptyState
 import com.nao.foodlog.ui.home.component.FoodLogItem
 import com.nao.foodlog.ui.home.component.FoodLogSearchBar
@@ -56,8 +57,9 @@ import com.nao.foodlog.ui.theme.spacing
 
 @Composable
 fun HomeRoute(
+    onFoodLogClick: (Long) -> Unit,
     onAddClick: () -> Unit,
-    showSavedSnackbar: Boolean,
+    snackbarEvent: HomeSnackbarEvent?,
     onSnackbarShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -79,9 +81,10 @@ fun HomeRoute(
 
     HomeScreen(
         uiState = uiState,
+        onFoodLogClick = onFoodLogClick,
         onAddClick = onAddClick,
         onQueryChange = viewModel::updateQuery,
-        showSavedSnackbar = showSavedSnackbar,
+        snackbarEvent = snackbarEvent,
         onSnackbarShown = onSnackbarShown,
         modifier = modifier
     )
@@ -91,20 +94,27 @@ fun HomeRoute(
 @Composable
 fun HomeScreen(
     uiState: HomeUiState,
+    onFoodLogClick: (Long) -> Unit,
     onAddClick: () -> Unit,
     onQueryChange: (String) -> Unit,
-    showSavedSnackbar: Boolean,
+    snackbarEvent: HomeSnackbarEvent?,
     onSnackbarShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val savedMessage = stringResource(R.string.food_log_saved)
-    LaunchedEffect(showSavedSnackbar) {
-        if (showSavedSnackbar) {
-            snackbarHostState.showSnackbar(message = savedMessage)
+    val snackbarMessage = when (snackbarEvent) {
+        HomeSnackbarEvent.Saved -> stringResource(R.string.food_log_saved)
+        HomeSnackbarEvent.Deleted -> stringResource(R.string.food_log_deleted)
+        null -> null
+    }
+
+    LaunchedEffect(snackbarEvent) {
+        snackbarMessage?.let { message ->
+            snackbarHostState.showSnackbar(message)
             onSnackbarShown()
         }
     }
+
     Scaffold(
         modifier = modifier,
         snackbarHost = {
@@ -192,14 +202,16 @@ fun HomeScreen(
             }
 
             foodLogContent(
-                contentState = uiState.contentState
+                contentState = uiState.contentState,
+                onFoodLogClick = onFoodLogClick
             )
         }
     }
 }
 
 private fun LazyListScope.foodLogContent(
-    contentState: HomeContentState
+    contentState: HomeContentState,
+    onFoodLogClick: (Long) -> Unit
 ) {
     when (contentState) {
         HomeContentState.Loading -> {
@@ -237,8 +249,13 @@ private fun LazyListScope.foodLogContent(
             items(
                 items = contentState.foodLogs,
                 key = { it.id }
-            ) {
-                FoodLogItem(it)
+            ) { foodLog ->
+                FoodLogItem(
+                    foodLog = foodLog,
+                    onClick = {
+                        onFoodLogClick(foodLog.id)
+                    }
+                )
             }
         }
     }
@@ -256,9 +273,10 @@ private fun HomeScreenPreview() {
                 totalCount = previewFoodLogs.size,
                 resultCount = previewFoodLogs.size
             ),
+            onFoodLogClick = {},
             onAddClick = {},
             onQueryChange = {},
-            showSavedSnackbar = false,
+            snackbarEvent = null,
             onSnackbarShown = {}
         )
     }
@@ -272,9 +290,10 @@ private fun HomeScreenEmptyPreview() {
             uiState = HomeUiState(
                 contentState = HomeContentState.Empty
             ),
+            onFoodLogClick = {},
             onAddClick = {},
             onQueryChange = {},
-            showSavedSnackbar = false,
+            snackbarEvent = null,
             onSnackbarShown = {}
         )
     }
@@ -291,9 +310,10 @@ private fun HomeScreenSearchNoResultPreview() {
                 totalCount = previewFoodLogs.size,
                 resultCount = 0
             ),
+            onFoodLogClick = {},
             onAddClick = {},
             onQueryChange = {},
-            showSavedSnackbar = false,
+            snackbarEvent = null,
             onSnackbarShown = {}
         )
     }
@@ -305,9 +325,10 @@ private fun HomeScreenLoadingPreview() {
     FoodLogTheme {
         HomeScreen(
             uiState = HomeUiState(),
+            onFoodLogClick = {},
             onAddClick = {},
             onQueryChange = {},
-            showSavedSnackbar = false,
+            snackbarEvent = null,
             onSnackbarShown = {}
         )
     }

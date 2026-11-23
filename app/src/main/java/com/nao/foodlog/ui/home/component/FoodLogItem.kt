@@ -1,5 +1,6 @@
 package com.nao.foodlog.ui.home.component
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,11 +13,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nao.foodlog.R
+import com.nao.foodlog.ui.common.accessibleClickable
 import com.nao.foodlog.ui.component.CategoryChip
 import com.nao.foodlog.ui.component.RatingIndicator
 import com.nao.foodlog.ui.model.FoodLogUiModel
@@ -28,15 +28,18 @@ import com.nao.foodlog.ui.theme.spacing
 @Composable
 fun FoodLogItem(
     foodLog: FoodLogUiModel,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val contentDescription = foodLog.toContentDescription()
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clearAndSetSemantics {
-                this.contentDescription = contentDescription
-            },
+            .clickable(onClick = onClick)
+            .accessibleClickable(
+                contentDescription = contentDescription,
+                onClick = onClick
+            ),
         elevation = CardDefaults.elevatedCardElevation(
             defaultElevation = 6.dp
         )
@@ -145,7 +148,8 @@ private fun FoodLogItemPreview() {
     FoodLogTheme {
         FoodLogItem(
             foodLog = previewFoodLogs.first(),
-            modifier = Modifier.padding(MaterialTheme.spacing.lg),
+            onClick = {},
+            modifier = Modifier.padding(MaterialTheme.spacing.lg)
         )
     }
 }
@@ -156,7 +160,8 @@ private fun FoodLogItemLongStoreNamePreview() {
     FoodLogTheme {
         FoodLogItem(
             foodLog = previewFoodLogs[1],
-            modifier = Modifier.padding(MaterialTheme.spacing.lg),
+            onClick = {},
+            modifier = Modifier.padding(MaterialTheme.spacing.lg)
         )
     }
 }
@@ -167,6 +172,7 @@ private fun FoodLogItemLongMemoPreview() {
     FoodLogTheme {
         FoodLogItem(
             foodLog = previewFoodLogs[2],
+            onClick = {},
             modifier = Modifier.padding(MaterialTheme.spacing.lg)
         )
     }

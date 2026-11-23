@@ -17,7 +17,9 @@ import com.nao.foodlog.ui.home.HomeRoute
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
-    var showSavedSnackbar by rememberSaveable { mutableStateOf(false) }
+    var homeSnackbarEvent by rememberSaveable {
+        mutableStateOf<HomeSnackbarEvent?>(null)
+    }
 
     NavHost(
         navController = navController,
@@ -28,9 +30,14 @@ fun AppNavHost() {
                 onAddClick = {
                     navController.navigate(Screen.Add.route)
                 },
-                showSavedSnackbar = showSavedSnackbar,
+                onFoodLogClick = { foodLogId ->
+                    navController.navigate(
+                        Screen.Detail.createRoute(foodLogId)
+                    )
+                },
+                snackbarEvent = homeSnackbarEvent,
                 onSnackbarShown = {
-                    showSavedSnackbar = false
+                    homeSnackbarEvent = null
                 }
             )
         }
@@ -38,12 +45,12 @@ fun AppNavHost() {
         composable(route = Screen.Add.route) {
             AddFoodLogRoute(
                 onSaved = {
-                    showSavedSnackbar = true
+                    homeSnackbarEvent = HomeSnackbarEvent.Saved
                     navController.popBackStack()
                 },
                 onBackClick = {
                     navController.popBackStack()
-                },
+                }
             )
         }
 
@@ -61,11 +68,11 @@ fun AppNavHost() {
 
             FoodLogDetailRoute(
                 foodLogId = foodLogId,
-                onDeleted = {
-                    showSavedSnackbar = true
+                onBackClick = {
                     navController.popBackStack()
                 },
-                onBackClick = {
+                onDeleted = {
+                    homeSnackbarEvent = HomeSnackbarEvent.Deleted
                     navController.popBackStack()
                 }
             )

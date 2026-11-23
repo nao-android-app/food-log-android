@@ -34,7 +34,7 @@ class FoodLogItemTest {
 
         composeTestRule.setContent {
             FoodLogTheme {
-                FoodLogItem(foodLog = foodLog)
+                FoodLogItem(foodLog = foodLog, onClick = {})
             }
         }
 
@@ -62,7 +62,7 @@ class FoodLogItemTest {
 
         composeTestRule.setContent {
             FoodLogTheme {
-                FoodLogItem(foodLog = foodLog)
+                FoodLogItem(foodLog = foodLog, onClick = {})
             }
         }
 
