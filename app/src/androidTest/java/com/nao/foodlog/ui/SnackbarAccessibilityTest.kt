@@ -1,5 +1,6 @@
 package com.nao.foodlog.ui
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -7,6 +8,10 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import com.nao.foodlog.navigation.HomeSnackbarEvent
+import com.nao.foodlog.testutil.createFoodLogUiModel
+import com.nao.foodlog.ui.add.AddFoodLogScreen
+import com.nao.foodlog.ui.add.AddFoodLogUiState
+import com.nao.foodlog.ui.detail.FoodLogDetailScreen
 import com.nao.foodlog.ui.home.HomeContentState
 import com.nao.foodlog.ui.home.HomeScreen
 import com.nao.foodlog.ui.home.HomeUiState
@@ -61,4 +66,91 @@ class SnackbarAccessibilityTest {
             )
             .assertExists()
     }
+
+    @Test
+    fun 削除成功時_Snackbarに削除完了メッセージが表示される() {
+        composeTestRule.setContent {
+            FoodLogTheme {
+                HomeScreen(
+                    uiState = HomeUiState(
+                        contentState = HomeContentState.Empty
+                    ),
+                    onFoodLogClick = {},
+                    onAddClick = {},
+                    onQueryChange = {},
+                    snackbarEvent = HomeSnackbarEvent.Deleted,
+                    onSnackbarShown = {}
+                )
+            }
+        }
+
+        composeTestRule
+            .onNodeWithText("記録を削除しました")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun 追加画面のSnackbarHostのLiveRegionがPoliteに設定される() {
+        val snackbarHostState = SnackbarHostState()
+
+        composeTestRule.setContent {
+            FoodLogTheme {
+                AddFoodLogScreen(
+                    uiState = AddFoodLogUiState(),
+                    onStoreNameChanged = {},
+                    onCategorySelected = {},
+                    onVisitDateChanged = {},
+                    onRatingChanged = {},
+                    onMemoChanged = {},
+                    onSaveClick = {},
+                    onBackClick = {},
+                    snackbarHostState = snackbarHostState
+                )
+            }
+        }
+
+        composeTestRule
+            .onNode(
+                matcher = politeSnackbarHostMatcher(),
+                useUnmergedTree = true
+            )
+            .assertExists()
+    }
+
+    @Test
+    fun 詳細画面のSnackbarHostのLiveRegionがPoliteに設定される() {
+        val snackbarHostState = SnackbarHostState()
+
+        composeTestRule.setContent {
+            FoodLogTheme {
+                FoodLogDetailScreen(
+                    foodLog = createFoodLogUiModel(),
+                    isDeleting = false,
+                    onBackClick = {},
+                    onEditClick = {},
+                    onDeleteClick = {},
+                    snackbarHostState = snackbarHostState
+                )
+            }
+        }
+
+        composeTestRule
+            .onNode(
+                matcher = politeSnackbarHostMatcher(),
+                useUnmergedTree = true
+            )
+            .assertExists()
+    }
+
+    private fun politeSnackbarHostMatcher() =
+        SemanticsMatcher
+            .expectValue(
+                SemanticsProperties.LiveRegion,
+                LiveRegionMode.Polite
+            )
+            .and(
+                SemanticsMatcher.keyNotDefined(
+                    SemanticsProperties.PaneTitle
+                )
+            )
 }

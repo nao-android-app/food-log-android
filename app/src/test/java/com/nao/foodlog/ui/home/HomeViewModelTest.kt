@@ -1,13 +1,14 @@
 package com.nao.foodlog.ui.home
 
-import com.nao.foodlog.data.local.entity.FoodLog
 import com.nao.foodlog.testutil.FakeFoodLogRepository
 import com.nao.foodlog.testutil.MainDispatcherRule
+import com.nao.foodlog.testutil.createFoodLog
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -77,11 +78,13 @@ class HomeViewModelTest {
         assertEquals("", viewModel.uiState.value.query)
 
         advanceTimeBy(1.milliseconds)
+        runCurrent()
+
         assertEquals("青空", uiState.await().query)
     }
 
     @Test
-    fun クエリに一致する飲食店ログを取得できる() = runTest {
+    fun 検索文字列に一致する飲食店ログを取得できる() = runTest {
         insertSampleFoodLogs()
 
         viewModel.updateQuery("青空")
@@ -94,7 +97,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun クエリに一致する飲食店ログがない場合_空のリストになる() = runTest {
+    fun クエリに一致する飲食店ログがない場合_検索結果なし状態になる() = runTest {
         insertSampleFoodLogs()
 
         viewModel.updateQuery("ラーメン")
@@ -126,7 +129,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun 全件登録されている場合_全体件数を取得できる() = runTest {
+    fun 登録データが存在する場合_全体件数を取得できる() = runTest {
         insertSampleFoodLogs()
 
         val result = awaitUiState {
@@ -191,15 +194,8 @@ class HomeViewModelTest {
     private fun insertSampleFoodLogs() {
         repository.setFoodLogs(
             listOf(
-                FoodLog(
-                    id = 1,
-                    storeName = "カフェ青空",
-                    normalizedStoreName = "カフェ青空",
-                    visitDate = 1L,
-                    rating = 4,
-                    memo = ""
-                ),
-                FoodLog(
+                createFoodLog(),
+                createFoodLog(
                     id = 2,
                     storeName = "喫茶こもれび",
                     normalizedStoreName = "喫茶こもれび",
