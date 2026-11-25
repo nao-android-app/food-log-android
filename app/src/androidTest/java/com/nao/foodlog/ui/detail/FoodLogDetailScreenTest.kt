@@ -3,10 +3,13 @@ package com.nao.foodlog.ui.detail
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.nao.foodlog.testutil.createFoodLogUiModel
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import org.junit.Assert.assertEquals
@@ -18,6 +21,28 @@ class FoodLogDetailScreenTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    @Test
+    fun FoodLogDetailScreenのアクセシビリティチェック() {
+        setContent()
+
+        composeTestRule.enableAccessibilityChecks()
+
+        composeTestRule.onRoot().tryPerformAccessibilityChecks()
+    }
+
+    @Test
+    fun 削除確認ダイアログのアクセシビリティチェック() {
+        setContent()
+
+        composeTestRule
+            .onNodeWithText("記録を削除")
+            .performClick()
+
+        composeTestRule
+            .onRoot()
+            .tryPerformAccessibilityChecks()
+    }
 
     @Test
     fun 戻るボタンをタップするとコールバックを呼び出す() {
