@@ -11,5 +11,7 @@
         <item name="android:windowSplashScreenAnimatedIcon">
             @drawable/ic_launcher_foreground
         </item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.1</item>
     </style>
 </resources>
