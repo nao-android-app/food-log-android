@@ -9,4 +9,8 @@ interface FoodLogRepository {
     fun getAll(): Flow<List<FoodLog>>
 
     fun search(query: String): Flow<List<FoodLog>>
+
+    fun getById(id: Long): Flow<FoodLog?>
+
+    suspend fun delete(id: Long): Int
 }

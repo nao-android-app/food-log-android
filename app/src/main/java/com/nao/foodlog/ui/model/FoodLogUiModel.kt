@@ -1,6 +1,4 @@
-package com.nao.foodlog.ui.home
-
-import com.nao.foodlog.ui.model.CategoryType
+package com.nao.foodlog.ui.model
 
 data class FoodLogUiModel(
     val id: Long,

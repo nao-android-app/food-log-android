@@ -2,7 +2,6 @@ package com.nao.foodlog.ui.component
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import com.nao.foodlog.ui.home.component.RatingIndicator
 import org.junit.Rule
 import org.junit.Test
 

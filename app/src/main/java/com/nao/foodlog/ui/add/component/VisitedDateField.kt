@@ -20,12 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
 import com.nao.foodlog.R
+import com.nao.foodlog.ui.common.accessibleClickable
 
 @Composable
 fun VisitDateField(
@@ -52,12 +48,12 @@ fun VisitDateField(
                     }
                 }
             }
-            .visitDateSemantics(
-                description = stringResource(
+            .accessibleClickable(
+                contentDescription = stringResource(
                     R.string.visit_date_field_description,
                     visitDate
                 ),
-                selectLabel = stringResource(
+                onClickLabel = stringResource(
                     R.string.visit_date_field_select
                 ),
                 onClick = { showDatePicker = true }
@@ -98,18 +94,5 @@ fun VisitDateField(
         ) {
             DatePicker(state = datePickerState)
         }
-    }
-}
-
-private fun Modifier.visitDateSemantics(
-    description: String,
-    selectLabel: String,
-    onClick: () -> Unit
-): Modifier = clearAndSetSemantics {
-    contentDescription = description
-    role = Role.Button
-    onClick(label = selectLabel) {
-        onClick()
-        true
     }
 }

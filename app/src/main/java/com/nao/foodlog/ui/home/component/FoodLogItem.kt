@@ -1,5 +1,6 @@
 package com.nao.foodlog.ui.home.component
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,14 +13,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nao.foodlog.R
+import com.nao.foodlog.ui.common.accessibleClickable
 import com.nao.foodlog.ui.component.CategoryChip
-import com.nao.foodlog.ui.home.FoodLogUiModel
-import com.nao.foodlog.ui.home.previewFoodLogs
+import com.nao.foodlog.ui.component.RatingIndicator
+import com.nao.foodlog.ui.model.FoodLogUiModel
+import com.nao.foodlog.ui.preview.previewFoodLogs
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.ThemePreview
 import com.nao.foodlog.ui.theme.spacing
@@ -27,15 +28,18 @@ import com.nao.foodlog.ui.theme.spacing
 @Composable
 fun FoodLogItem(
     foodLog: FoodLogUiModel,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val contentDescription = foodLog.toContentDescription()
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clearAndSetSemantics {
-                this.contentDescription = contentDescription
-            },
+            .clickable(onClick = onClick)
+            .accessibleClickable(
+                contentDescription = contentDescription,
+                onClick = onClick
+            ),
         elevation = CardDefaults.elevatedCardElevation(
             defaultElevation = 6.dp
         )
@@ -107,7 +111,7 @@ private fun FoodLogUiModel.toContentDescription(): String {
         categoryDescription?.let {
             append(
                 stringResource(
-                    R.string.food_log_item_category_description,
+                    R.string.food_log_category_description,
                     it
                 )
             )
@@ -115,7 +119,7 @@ private fun FoodLogUiModel.toContentDescription(): String {
 
         append(
             stringResource(
-                R.string.food_log_item_rating_description,
+                R.string.food_log_rating_description,
                 rating
             )
         )
@@ -144,7 +148,8 @@ private fun FoodLogItemPreview() {
     FoodLogTheme {
         FoodLogItem(
             foodLog = previewFoodLogs.first(),
-            modifier = Modifier.padding(MaterialTheme.spacing.lg),
+            onClick = {},
+            modifier = Modifier.padding(MaterialTheme.spacing.lg)
         )
     }
 }
@@ -154,12 +159,9 @@ private fun FoodLogItemPreview() {
 private fun FoodLogItemLongStoreNamePreview() {
     FoodLogTheme {
         FoodLogItem(
-            foodLog = previewFoodLogs.first().copy(
-                storeName = "九州産直地鶏と朝獲れ鮮魚 厳選本格焼酎＆日本酒処 " +
-                        "炭火焼鳥と創作和食の店 魚鶏屋渋谷マークシティ前店",
-                memo = ""
-            ),
-            modifier = Modifier.padding(MaterialTheme.spacing.lg),
+            foodLog = previewFoodLogs[1],
+            onClick = {},
+            modifier = Modifier.padding(MaterialTheme.spacing.lg)
         )
     }
 }
@@ -169,10 +171,8 @@ private fun FoodLogItemLongStoreNamePreview() {
 private fun FoodLogItemLongMemoPreview() {
     FoodLogTheme {
         FoodLogItem(
-            foodLog = previewFoodLogs.first().copy(
-                memo = "友人と訪問。食券機は現金のみ支払い可能。" +
-                        "30分ほど並んだので開店前が狙い目。"
-            ),
+            foodLog = previewFoodLogs[2],
+            onClick = {},
             modifier = Modifier.padding(MaterialTheme.spacing.lg)
         )
     }

@@ -24,9 +24,27 @@ interface FoodLogDao {
         """
         SELECT *
         FROM food_logs
-        WHERE normalizedStoreName  LIKE '%' || :query || '%'
+        WHERE normalizedStoreName LIKE '%' || :query || '%'
         ORDER BY visitDate DESC
         """
     )
     fun search(query: String): Flow<List<FoodLog>>
+
+    @Query(
+        """
+        SELECT *
+        FROM food_logs
+        WHERE id = :id
+        LIMIT 1
+        """
+    )
+    fun getById(id: Long): Flow<FoodLog?>
+
+    @Query(
+        """
+        DELETE FROM food_logs
+        WHERE id = :id
+        """
+    )
+    suspend fun deleteById(id: Long): Int
 }

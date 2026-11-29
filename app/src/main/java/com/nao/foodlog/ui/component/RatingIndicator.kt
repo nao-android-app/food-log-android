@@ -1,4 +1,4 @@
-package com.nao.foodlog.ui.home.component
+package com.nao.foodlog.ui.component
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nao.foodlog.R
 import com.nao.foodlog.ui.theme.FoodLogTheme
@@ -21,31 +22,28 @@ import com.nao.foodlog.ui.theme.RatingColor
 @Composable
 fun RatingIndicator(
     rating: Int,
-    modifier: Modifier = Modifier
+    iconSize: Dp = 20.dp
 ) {
     val description = stringResource(
-        R.string.food_log_item_rating_description,
+        R.string.food_log_rating_description,
         rating
     )
     Row(
-        modifier = modifier.semantics {
+        modifier = Modifier.semantics {
             contentDescription = description
         }
     ) {
         repeat(5) { index ->
+            val (imageVector, tint) = if (index < rating) {
+                Icons.Filled.Star to RatingColor
+            } else {
+                Icons.Outlined.Star to MaterialTheme.colorScheme.outline
+            }
             Icon(
-                imageVector = if (index < rating) {
-                    Icons.Filled.Star
-                } else {
-                    Icons.Outlined.Star
-                },
+                imageVector = imageVector,
                 contentDescription = null,
-                tint = if (index < rating) {
-                    RatingColor
-                } else {
-                    MaterialTheme.colorScheme.outline
-                },
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(iconSize),
+                tint = tint
             )
         }
     }

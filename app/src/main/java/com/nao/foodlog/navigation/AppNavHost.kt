@@ -5,16 +5,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.nao.foodlog.ui.add.AddFoodLogRoute
+import com.nao.foodlog.ui.detail.FoodLogDetailRoute
 import com.nao.foodlog.ui.home.HomeRoute
 
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
-    var showSavedSnackbar by rememberSaveable { mutableStateOf(false) }
+    var homeSnackbarEvent by rememberSaveable {
+        mutableStateOf<HomeSnackbarEvent?>(null)
+    }
 
     NavHost(
         navController = navController,
@@ -25,9 +30,14 @@ fun AppNavHost() {
                 onAddClick = {
                     navController.navigate(Screen.Add.route)
                 },
-                showSavedSnackbar = showSavedSnackbar,
+                onFoodLogClick = { foodLogId ->
+                    navController.navigate(
+                        Screen.Detail.createRoute(foodLogId)
+                    )
+                },
+                snackbarEvent = homeSnackbarEvent,
                 onSnackbarShown = {
-                    showSavedSnackbar = false
+                    homeSnackbarEvent = null
                 }
             )
         }
@@ -35,12 +45,36 @@ fun AppNavHost() {
         composable(route = Screen.Add.route) {
             AddFoodLogRoute(
                 onSaved = {
-                    showSavedSnackbar = true
+                    homeSnackbarEvent = HomeSnackbarEvent.Saved
                     navController.popBackStack()
                 },
                 onBackClick = {
                     navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = Screen.Detail.route,
+            arguments = listOf(
+                navArgument("foodLogId") {
+                    type = NavType.LongType
+                }
+            )
+        ) { backStackEntry ->
+            val foodLogId = requireNotNull(
+                backStackEntry.arguments?.getLong("foodLogId")
+            )
+
+            FoodLogDetailRoute(
+                foodLogId = foodLogId,
+                onBackClick = {
+                    navController.popBackStack()
                 },
+                onDeleted = {
+                    homeSnackbarEvent = HomeSnackbarEvent.Deleted
+                    navController.popBackStack()
+                }
             )
         }
     }

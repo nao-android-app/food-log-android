@@ -15,4 +15,10 @@ class FoodLogRepositoryImpl(
 
     override fun search(query: String): Flow<List<FoodLog>> =
         foodLogDao.search(query)
+
+    override fun getById(id: Long): Flow<FoodLog?> =
+        foodLogDao.getById(id)
+
+    override suspend fun delete(id: Long): Int =
+        foodLogDao.deleteById(id)
 }

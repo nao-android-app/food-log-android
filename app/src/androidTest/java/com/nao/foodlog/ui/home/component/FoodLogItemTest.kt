@@ -4,9 +4,10 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import com.nao.foodlog.ui.home.FoodLogUiModel
-import com.nao.foodlog.ui.model.CategoryType
+import androidx.compose.ui.test.performClick
+import com.nao.foodlog.testutil.createFoodLogUiModel
 import com.nao.foodlog.ui.theme.FoodLogTheme
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -17,24 +18,15 @@ class FoodLogItemTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun FoodLogItem_店舗情報が読み上げ用ContentDescriptionに設定される() {
-        val foodLog = FoodLogUiModel(
-            id = 1L,
-            storeName = "カフェ青空",
-            category = CategoryType.CAFE,
-            rating = 4,
-            visitedDate = "2026/11/17",
-            memo = "テラス席からの眺めが良かった"
-        )
-
+    fun 記録の情報がContentDescriptionに設定される() {
         val expectedContentDescription = listOf(
             "カフェ青空の記録。カテゴリ：カフェ。評価：4 / 5。" +
-                    "訪問日：2026/11/17。メモ：テラス席からの眺めが良かった。"
+                    "訪問日：2026/12/31。メモ：テラス席からの眺めが良かった。"
         )
 
         composeTestRule.setContent {
             FoodLogTheme {
-                FoodLogItem(foodLog = foodLog)
+                FoodLogItem(foodLog = createFoodLogUiModel(), onClick = {})
             }
         }
 
@@ -50,26 +42,50 @@ class FoodLogItemTest {
     }
 
     @Test
-    fun FoodLogItem_カテゴリとメモがない場合_存在しない情報は読み上げに含まれない() {
-        val foodLog = FoodLogUiModel(
+    fun カテゴリとメモがない場合_存在しない情報は読み上げに含まれない() {
+        val foodLog = createFoodLogUiModel(
             id = 2L,
-            storeName = "ラーメン屋",
+            storeName = "喫茶こもれび",
             category = null,
             rating = 3,
-            visitedDate = "2026/11/15",
+            visitedDate = "2027/01/30",
             memo = ""
         )
 
         composeTestRule.setContent {
             FoodLogTheme {
-                FoodLogItem(foodLog = foodLog)
+                FoodLogItem(foodLog = foodLog, onClick = {})
             }
         }
 
         composeTestRule
             .onNodeWithContentDescription(
-                "ラーメン屋の記録。評価：3 / 5。訪問日：2026/11/15。"
+                "喫茶こもれびの記録。評価：3 / 5。訪問日：2027/01/30。"
             )
             .assertExists()
+    }
+
+    @Test
+    fun 記録をタップするとクリックコールバックを呼び出す() {
+        var clicked = false
+
+        composeTestRule.setContent {
+            FoodLogTheme {
+                FoodLogItem(
+                    foodLog = createFoodLogUiModel(),
+                    onClick = {
+                        clicked = true
+                    }
+                )
+            }
+        }
+
+        composeTestRule
+            .onNodeWithContentDescription(
+                "カフェ青空の記録。カテゴリ：カフェ。評価：4 / 5。訪問日：2026/12/31。メモ：テラス席からの眺めが良かった。"
+            )
+            .performClick()
+
+        assertTrue(clicked)
     }
 }
