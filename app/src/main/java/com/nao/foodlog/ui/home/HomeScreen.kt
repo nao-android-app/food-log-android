@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -37,7 +36,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -47,6 +45,7 @@ import com.nao.foodlog.R
 import com.nao.foodlog.data.local.AppDatabase
 import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
 import com.nao.foodlog.navigation.HomeSnackbarEvent
+import com.nao.foodlog.ui.component.FoodLogTopAppBar
 import com.nao.foodlog.ui.home.component.EmptyState
 import com.nao.foodlog.ui.home.component.FoodLogItem
 import com.nao.foodlog.ui.home.component.FoodLogSearchBar
@@ -126,14 +125,8 @@ fun HomeScreen(
             )
         },
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.home_title),
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
+            FoodLogTopAppBar(
+                title = stringResource(R.string.home_title)
             )
         },
         floatingActionButton = {

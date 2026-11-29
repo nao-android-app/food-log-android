@@ -10,16 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -36,7 +30,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -46,6 +39,7 @@ import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
 import com.nao.foodlog.ui.add.component.CommonOutlinedTextField
 import com.nao.foodlog.ui.add.component.RatingSelector
 import com.nao.foodlog.ui.add.component.VisitDateField
+import com.nao.foodlog.ui.component.FoodLogTopAppBar
 import com.nao.foodlog.ui.component.SelectableCategoryChip
 import com.nao.foodlog.ui.model.CategoryType
 import com.nao.foodlog.ui.theme.FoodLogTheme
@@ -113,27 +107,9 @@ fun AddFoodLogScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.add_food_log_title),
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Medium
-                    )
-                },
-                navigationIcon = {
-                    IconButton(
-                        onClick = onBackClick,
-                        modifier = Modifier
-                            .padding(start = MaterialTheme.spacing.sm)
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(32.dp),
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
-                },
+            FoodLogTopAppBar(
+                title = stringResource(R.string.add_food_log_title),
+                onBackClick = onBackClick
             )
         },
         snackbarHost = {
@@ -168,78 +144,77 @@ fun AddFoodLogScreen(
                 )
             }
 
-            item {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(top = MaterialTheme.spacing.md)
+        item {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = MaterialTheme.spacing.md)
+            ) {
+                Text(
+                    text = stringResource(R.string.category),
+                    modifier = Modifier.padding(horizontal = MaterialTheme.spacing.xs),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                FlowRow(
+                    modifier = Modifier.selectableGroup(),
+                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
                 ) {
-                    Text(
-                        text = stringResource(R.string.category),
-                        modifier = Modifier.padding(horizontal = MaterialTheme.spacing.xs),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    FlowRow(
-                        modifier = Modifier.selectableGroup(),
-                        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
-                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)
-                    ) {
-                        CategoryType.entries.forEach { category ->
-                            val isSelected = uiState.selectedCategory == category
-                            SelectableCategoryChip(
-                                category = category,
-                                isSelected = isSelected,
-                                onClick = {
-                                    onCategorySelected(
-                                        if (isSelected) null else category
-                                    )
-                                }
-                            )
-                        }
+                    CategoryType.entries.forEach { category ->
+                        val isSelected = uiState.selectedCategory == category
+                        SelectableCategoryChip(
+                            category = category,
+                            isSelected = isSelected,
+                            onClick = {
+                                onCategorySelected(
+                                    if (isSelected) null else category
+                                )
+                            }
+                        )
                     }
                 }
             }
+        }
 
-            item {
-                RatingSelector(
-                    rating = uiState.rating,
-                    onRatingChanged = onRatingChanged
-                )
-            }
+        item {
+            RatingSelector(
+                rating = uiState.rating,
+                onRatingChanged = onRatingChanged
+            )
+        }
 
-            item {
-                VisitDateField(
-                    visitDate = visitDate,
-                    onDateSelected = onVisitDateChanged
-                )
-            }
+        item {
+            VisitDateField(
+                visitDate = visitDate,
+                onDateSelected = onVisitDateChanged
+            )
+        }
 
-            item {
-                CommonOutlinedTextField(
-                    modifier = Modifier.height(250.dp),
-                    value = uiState.memo,
-                    onValueChange = onMemoChanged,
-                    label = stringResource(R.string.memo),
-                    placeholder = stringResource(R.string.memo_placeholder),
-                )
-            }
+        item {
+            CommonOutlinedTextField(
+                modifier = Modifier.height(250.dp),
+                value = uiState.memo,
+                onValueChange = onMemoChanged,
+                label = stringResource(R.string.memo),
+                placeholder = stringResource(R.string.memo_placeholder),
+            )
+        }
 
-            item {
-                Button(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = onSaveClick,
-                    enabled = !uiState.isSaving
-                ) {
-                    Text(
-                        stringResource(
-                            if (uiState.isSaving) {
-                                R.string.saving
-                            } else {
-                                R.string.save
-                            }
-                        )
+        item {
+            Button(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onSaveClick,
+                enabled = !uiState.isSaving
+            ) {
+                Text(
+                    stringResource(
+                        if (uiState.isSaving) {
+                            R.string.saving
+                        } else {
+                            R.string.save
+                        }
                     )
-                }
+                )
             }
         }
     }
