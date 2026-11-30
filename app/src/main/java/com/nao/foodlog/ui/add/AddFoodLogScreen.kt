@@ -102,8 +102,6 @@ fun AddFoodLogScreen(
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier
 ) {
-    val visitDate = uiState.selectedDate?.let(::formatDate).orEmpty()
-
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -122,27 +120,50 @@ fun AddFoodLogScreen(
         },
         contentWindowInsets = WindowInsets.safeDrawing
     ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(MaterialTheme.spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)
-        ) {
-            item {
-                CommonOutlinedTextField(
-                    value = uiState.storeName,
-                    onValueChange = onStoreNameChanged,
-                    label = stringResource(R.string.store_name),
-                    placeholder = stringResource(R.string.store_name_placeholder),
-                    isError = uiState.storeNameError,
-                    supportingText = if (uiState.storeNameError) {
-                        stringResource(R.string.store_name_required)
-                    } else {
-                        ""
-                    }
-                )
-            }
+        AddFoodLogContent(
+            uiState = uiState,
+            onStoreNameChanged = onStoreNameChanged,
+            onCategorySelected = onCategorySelected,
+            onVisitDateChanged = onVisitDateChanged,
+            onRatingChanged = onRatingChanged,
+            onMemoChanged = onMemoChanged,
+            onSaveClick = onSaveClick,
+            modifier = Modifier.padding(innerPadding)
+        )
+    }
+}
+
+@Composable
+private fun AddFoodLogContent(
+    uiState: AddFoodLogUiState,
+    onStoreNameChanged: (String) -> Unit,
+    onCategorySelected: (CategoryType?) -> Unit,
+    onVisitDateChanged: (Long?) -> Unit,
+    onRatingChanged: (Int) -> Unit,
+    onMemoChanged: (String) -> Unit,
+    onSaveClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val visitDate = uiState.selectedDate?.let(::formatDate).orEmpty()
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(MaterialTheme.spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)
+    ) {
+        item {
+            CommonOutlinedTextField(
+                value = uiState.storeName,
+                onValueChange = onStoreNameChanged,
+                label = stringResource(R.string.store_name),
+                placeholder = stringResource(R.string.store_name_placeholder),
+                isError = uiState.storeNameError,
+                supportingText = if (uiState.storeNameError) {
+                    stringResource(R.string.store_name_required)
+                } else {
+                    ""
+                }
+            )
+        }
 
         item {
             Row(
