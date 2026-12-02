@@ -16,7 +16,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -43,42 +42,68 @@ class FoodLogDetailViewModelTest {
     @Test
     fun 指定したIDの記録を取得できる() = runTest {
         val result = viewModel.uiState.first {
-            it.foodLog != null
+            it.contentState is FoodLogDetailContentState.Content
         }
 
         assertEquals(
-            createFoodLog().toUiModel(),
-            result.foodLog
+            FoodLogDetailContentState.Content(
+                createFoodLog().toUiModel()
+            ),
+            result.contentState
         )
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun 指定したIDの記録が存在しない場合_UIモデルがnullになる() = runTest {
+    fun 指定したIDの記録が存在しない場合_NotFoundになる() = runTest {
         viewModel = FoodLogDetailViewModel(repository, 999L)
 
-        runCurrent()
+        val result = viewModel.uiState.first {
+            it.contentState == FoodLogDetailContentState.NotFound
+        }
 
-        assertNull(viewModel.uiState.value.foodLog)
+        assertEquals(
+            FoodLogDetailContentState.NotFound,
+            result.contentState
+        )
     }
 
     @Test
-    fun 対象の記録がリポジトリから削除された場合_UIモデルがnullになる() = runTest {
+    fun 記録の取得に失敗した場合_Errorになる() = runTest {
+        repository.shouldFailOnGetById = true
+        viewModel = FoodLogDetailViewModel(repository, foodLogId)
+
+        val result = viewModel.uiState.first {
+            it.contentState == FoodLogDetailContentState.Error
+        }
+
+        assertEquals(
+            FoodLogDetailContentState.Error,
+            result.contentState
+        )
+    }
+
+    @Test
+    fun 対象の記録がリポジトリから削除された場合_NotFoundになる() = runTest {
         // 最初の記録が取得されるまで待つ
         viewModel.uiState.first {
-            it.foodLog != null
+            it.contentState is FoodLogDetailContentState.Content
         }
 
         val result = async(start = CoroutineStart.UNDISPATCHED) {
             viewModel.uiState
-                .map { it.foodLog }
+                .map { it.contentState }
                 .drop(1)
-                .first { it == null }
+                .first {
+                    it == FoodLogDetailContentState.NotFound
+                }
         }
 
         repository.delete(foodLogId)
 
-        assertNull(result.await())
+        assertEquals(
+            FoodLogDetailContentState.NotFound,
+            result.await()
+        )
     }
 
     @Test

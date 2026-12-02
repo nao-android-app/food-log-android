@@ -1,7 +1,6 @@
 package com.nao.foodlog.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -30,7 +28,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -47,6 +44,7 @@ import com.nao.foodlog.R
 import com.nao.foodlog.data.local.AppDatabase
 import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
 import com.nao.foodlog.navigation.HomeSnackbarEvent
+import com.nao.foodlog.ui.component.LoadingContent
 import com.nao.foodlog.ui.home.component.EmptyState
 import com.nao.foodlog.ui.home.component.FoodLogItem
 import com.nao.foodlog.ui.home.component.FoodLogSearchBar
@@ -216,12 +214,7 @@ private fun LazyListScope.foodLogContent(
     when (contentState) {
         HomeContentState.Loading -> {
             item {
-                Box(
-                    modifier = Modifier.fillParentMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
+                LoadingContent(Modifier.fillParentMaxSize())
             }
         }
 

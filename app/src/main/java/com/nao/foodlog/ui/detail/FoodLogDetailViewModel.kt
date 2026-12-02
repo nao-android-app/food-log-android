@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
@@ -25,13 +26,21 @@ class FoodLogDetailViewModel(
 
     init {
         viewModelScope.launch {
-            repository.getById(foodLogId).collect { foodLog ->
-                _uiState.update {
-                    it.copy(
-                        foodLog = foodLog?.toUiModel()
-                    )
+            repository.getById(foodLogId)
+                .catch { e ->
+                    if (e is CancellationException) {
+                        throw e
+                    }
+
+                    updateContentState(FoodLogDetailContentState.Error)
                 }
-            }
+                .collect { foodLog ->
+                    val contentState = foodLog?.let {
+                        FoodLogDetailContentState.Content(it.toUiModel())
+                    } ?: FoodLogDetailContentState.NotFound
+
+                    updateContentState(contentState)
+                }
         }
     }
 
@@ -64,6 +73,14 @@ class FoodLogDetailViewModel(
     private fun updateDeleting(value: Boolean) {
         _uiState.update {
             it.copy(isDeleting = value)
+        }
+    }
+
+    private fun updateContentState(
+        contentState: FoodLogDetailContentState
+    ) {
+        _uiState.update {
+            it.copy(contentState = contentState)
         }
     }
 }
