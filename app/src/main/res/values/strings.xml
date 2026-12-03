@@ -60,6 +60,8 @@
     <string name="food_log_detail_title">記録詳細</string>
     <string name="food_log_edit">記録を編集</string>
     <string name="food_log_delete">記録を削除</string>
+    <string name="food_log_detail_not_found">記録が見つかりません</string>
+    <string name="food_log_detail_load_failed">記録の取得に失敗しました</string>
     <string name="food_log_delete_confirm_title">記録を削除しますか？</string>
     <string name="food_log_delete_confirm_message">削除した記録は元に戻せません。</string>
     <string name="food_log_delete_confirm">削除</string>

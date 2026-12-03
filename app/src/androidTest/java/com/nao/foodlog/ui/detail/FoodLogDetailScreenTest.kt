@@ -32,6 +32,51 @@ class FoodLogDetailScreenTest {
     }
 
     @Test
+    fun 記録が存在しない場合_メッセージを表示する() {
+        setContent(
+            contentState = FoodLogDetailContentState.NotFound
+        )
+
+        composeTestRule
+            .onNodeWithText("記録が見つかりません")
+            .assertIsDisplayed()
+
+        composeTestRule
+            .onNodeWithContentDescription("記録を編集")
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun 記録の取得に失敗した場合_エラーメッセージを表示する() {
+        setContent(
+            contentState = FoodLogDetailContentState.Error
+        )
+
+        composeTestRule
+            .onNodeWithText("記録の取得に失敗しました")
+            .assertIsDisplayed()
+
+        composeTestRule
+            .onNodeWithContentDescription("記録を編集")
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun 読み込み中は編集ボタンを表示しない() {
+        setContent(
+            contentState = FoodLogDetailContentState.Loading
+        )
+
+        composeTestRule
+            .onNodeWithContentDescription("記録を編集")
+            .assertDoesNotExist()
+
+        composeTestRule
+            .onNodeWithText("記録詳細")
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun 削除確認ダイアログのアクセシビリティチェック() {
         setContent()
 
@@ -139,7 +184,11 @@ class FoodLogDetailScreenTest {
 
     @Test
     fun 削除中は削除ボタンが無効になる() {
-        setContent(isDeleting = true)
+        val content = FoodLogDetailContentState.Content(
+            foodLog = createFoodLogUiModel(),
+            isDeleting = true
+        )
+        setContent(contentState = content)
 
         composeTestRule
             .onNodeWithText("削除中…")
@@ -148,7 +197,10 @@ class FoodLogDetailScreenTest {
     }
 
     private fun setContent(
-        isDeleting: Boolean = false,
+        contentState: FoodLogDetailContentState =
+            FoodLogDetailContentState.Content(
+                createFoodLogUiModel()
+            ),
         onBackClick: () -> Unit = {},
         onEditClick: () -> Unit = {},
         onDeleteClick: () -> Unit = {}
@@ -156,8 +208,9 @@ class FoodLogDetailScreenTest {
         composeTestRule.setContent {
             FoodLogTheme {
                 FoodLogDetailScreen(
-                    foodLog = createFoodLogUiModel(),
-                    isDeleting = isDeleting,
+                    uiState = FoodLogDetailUiState(
+                        contentState = contentState
+                    ),
                     onBackClick = onBackClick,
                     onEditClick = onEditClick,
                     onDeleteClick = onDeleteClick,

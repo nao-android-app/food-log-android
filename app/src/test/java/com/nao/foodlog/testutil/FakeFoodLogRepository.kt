@@ -5,6 +5,7 @@ import com.nao.foodlog.data.repository.FoodLogRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 
 class FakeFoodLogRepository : FoodLogRepository {
@@ -13,6 +14,7 @@ class FakeFoodLogRepository : FoodLogRepository {
     // 削除済みのIDを再利用しないよう、最後に採番したIDを保持する
     private var lastGeneratedId = 0L
     var shouldFailOnInsert = false
+    var shouldFailOnGetById = false
     var shouldFailOnDelete = false
 
     // 削除処理の完了タイミングをテストから制御する
@@ -50,8 +52,14 @@ class FakeFoodLogRepository : FoodLogRepository {
         }
 
     override fun getById(id: Long): Flow<FoodLog?> =
-        foodLogs.map { foodLogs ->
-            foodLogs.firstOrNull { it.id == id }
+        if (shouldFailOnGetById) {
+            flow {
+                throw IllegalStateException()
+            }
+        } else {
+            foodLogs.map { foodLogs ->
+                foodLogs.firstOrNull { it.id == id }
+            }
         }
 
     override suspend fun delete(id: Long): Int {

@@ -60,6 +60,8 @@ import com.nao.foodlog.data.local.AppDatabase
 import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
 import com.nao.foodlog.ui.component.CategoryChip
 import com.nao.foodlog.ui.component.FoodLogTopAppBar
+import com.nao.foodlog.ui.component.LoadingContent
+import com.nao.foodlog.ui.component.MessageContent
 import com.nao.foodlog.ui.component.RatingIndicator
 import com.nao.foodlog.ui.model.FoodLogUiModel
 import com.nao.foodlog.ui.preview.previewFoodLogs
@@ -110,26 +112,22 @@ fun FoodLogDetailRoute(
         }
     }
 
-    uiState.foodLog?.let { foodLog ->
-        FoodLogDetailScreen(
-            foodLog = foodLog,
-            isDeleting = uiState.isDeleting,
-            onBackClick = onBackClick,
-            onEditClick = {
-                // TODO: 編集機能は後続のコミットで実装
-            },
-            onDeleteClick = viewModel::deleteFoodLog,
-            snackbarHostState = snackbarHostState,
-            modifier = modifier
-        )
-    }
+    FoodLogDetailScreen(
+        uiState = uiState,
+        onBackClick = onBackClick,
+        onEditClick = {
+            // TODO: 編集機能は後続のコミットで実装
+        },
+        onDeleteClick = viewModel::deleteFoodLog,
+        snackbarHostState = snackbarHostState,
+        modifier = modifier
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FoodLogDetailScreen(
-    foodLog: FoodLogUiModel,
-    isDeleting: Boolean,
+    uiState: FoodLogDetailUiState,
     onBackClick: () -> Unit,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
@@ -139,6 +137,9 @@ fun FoodLogDetailScreen(
     var showDeleteDialog by remember {
         mutableStateOf(false)
     }
+    val foodLog =
+        (uiState.contentState as? FoodLogDetailContentState.Content)?.foodLog
+
     Scaffold(
         modifier = modifier,
         snackbarHost = {
@@ -157,51 +158,79 @@ fun FoodLogDetailScreen(
                     horizontal = MaterialTheme.spacing.sm
                 ),
                 actions = {
-                    val editDescription = stringResource(R.string.food_log_edit)
-                    IconButton(
-                        onClick = onEditClick,
-                        modifier = Modifier.semantics {
-                            contentDescription = editDescription
+                    foodLog?.let {
+                        val editDescription = stringResource(R.string.food_log_edit)
+                        IconButton(
+                            onClick = onEditClick,
+                            modifier = Modifier.semantics {
+                                contentDescription = editDescription
+                            }
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(28.dp),
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = null
+                            )
                         }
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(28.dp),
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = null
-                        )
                     }
                 }
             )
         },
         contentWindowInsets = WindowInsets.safeDrawing
     ) { innerPadding ->
-        FoodLogDetailContent(
-            foodLog = foodLog,
-            isDeleting = isDeleting,
-            onDeleteClick = {
-                showDeleteDialog = true
-            },
-            modifier = Modifier.padding(innerPadding)
-        )
+        when (uiState.contentState) {
+            FoodLogDetailContentState.Loading -> {
+                LoadingContent(
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
 
-        if (showDeleteDialog) {
-            DeleteFoodLogDialog(
-                onDismiss = {
-                    showDeleteDialog = false
-                },
-                onConfirm = {
-                    showDeleteDialog = false
-                    onDeleteClick()
+            FoodLogDetailContentState.NotFound -> {
+                MessageContent(
+                    message = stringResource(
+                        R.string.food_log_detail_not_found
+                    ),
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
+
+            FoodLogDetailContentState.Error -> {
+                MessageContent(
+                    message = stringResource(
+                        R.string.food_log_detail_load_failed
+                    ),
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
+
+            is FoodLogDetailContentState.Content -> {
+                FoodLogDetailContent(
+                    contentState = uiState.contentState,
+                    onDeleteClick = {
+                        showDeleteDialog = true
+                    },
+                    modifier = Modifier.padding(innerPadding)
+                )
+
+                if (showDeleteDialog) {
+                    DeleteFoodLogDialog(
+                        onDismiss = {
+                            showDeleteDialog = false
+                        },
+                        onConfirm = {
+                            showDeleteDialog = false
+                            onDeleteClick()
+                        }
+                    )
                 }
-            )
+            }
         }
     }
 }
 
 @Composable
 private fun FoodLogDetailContent(
-    foodLog: FoodLogUiModel,
-    isDeleting: Boolean,
+    contentState: FoodLogDetailContentState.Content,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -216,11 +245,11 @@ private fun FoodLogDetailContent(
         )
     ) {
         FoodLogDetailCard(
-            foodLog = foodLog
+            foodLog = contentState.foodLog
         )
 
         DeleteFoodLogButton(
-            isDeleting = isDeleting,
+            isDeleting = contentState.isDeleting,
             onClick = onDeleteClick
         )
     }
@@ -411,8 +440,11 @@ private fun DialogActionButton(
 private fun FoodLogDetailScreenPreview() {
     FoodLogTheme {
         FoodLogDetailScreen(
-            foodLog = previewFoodLogs.first(),
-            isDeleting = false,
+            uiState = FoodLogDetailUiState(
+                contentState = FoodLogDetailContentState.Content(
+                    foodLog = previewFoodLogs.first()
+                )
+            ),
             onBackClick = {},
             onEditClick = {},
             onDeleteClick = {},
@@ -426,8 +458,11 @@ private fun FoodLogDetailScreenPreview() {
 private fun FoodLogDetailScreenPreviewWithLongData() {
     FoodLogTheme {
         FoodLogDetailScreen(
-            foodLog = previewFoodLogs[1],
-            isDeleting = false,
+            uiState = FoodLogDetailUiState(
+                contentState = FoodLogDetailContentState.Content(
+                    foodLog = previewFoodLogs[1]
+                )
+            ),
             onBackClick = {},
             onEditClick = {},
             onDeleteClick = {},
@@ -441,8 +476,27 @@ private fun FoodLogDetailScreenPreviewWithLongData() {
 private fun FoodLogDetailScreenPreviewWithLongMemo() {
     FoodLogTheme {
         FoodLogDetailScreen(
-            foodLog = previewFoodLogs[2],
-            isDeleting = false,
+            uiState = FoodLogDetailUiState(
+                contentState = FoodLogDetailContentState.Content(
+                    foodLog = previewFoodLogs[2]
+                )
+            ),
+            onBackClick = {},
+            onEditClick = {},
+            onDeleteClick = {},
+            snackbarHostState = SnackbarHostState()
+        )
+    }
+}
+
+@ThemePreview
+@Composable
+private fun FoodLogDetailScreenNotFoundPreview() {
+    FoodLogTheme {
+        FoodLogDetailScreen(
+            uiState = FoodLogDetailUiState(
+                contentState = FoodLogDetailContentState.NotFound
+            ),
             onBackClick = {},
             onEditClick = {},
             onDeleteClick = {},
