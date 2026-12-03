@@ -35,17 +35,27 @@ class FoodLogDetailViewModel(
                     updateContentState(FoodLogDetailContentState.Error)
                 }
                 .collect { foodLog ->
-                    val contentState = foodLog?.let {
-                        FoodLogDetailContentState.Content(it.toUiModel())
-                    } ?: FoodLogDetailContentState.NotFound
+                    _uiState.update { currentState ->
+                        val currentContent = currentState.contentState
+                                as? FoodLogDetailContentState.Content
 
-                    updateContentState(contentState)
+                        val contentState = foodLog?.let {
+                            FoodLogDetailContentState.Content(
+                                foodLog = it.toUiModel(),
+                                isDeleting = currentContent?.isDeleting ?: false
+                            )
+                        } ?: FoodLogDetailContentState.NotFound
+
+                        currentState.copy(contentState = contentState)
+                    }
                 }
         }
     }
 
     fun deleteFoodLog() {
-        if (uiState.value.isDeleting) return
+        val content = uiState.value.contentState as?
+                FoodLogDetailContentState.Content ?: return
+        if (content.isDeleting) return
 
         updateDeleting(true)
 
@@ -71,8 +81,13 @@ class FoodLogDetailViewModel(
     }
 
     private fun updateDeleting(value: Boolean) {
-        _uiState.update {
-            it.copy(isDeleting = value)
+        _uiState.update { state ->
+            val content = state.contentState as? FoodLogDetailContentState.Content
+                ?: return@update state
+
+            state.copy(
+                contentState = content.copy(isDeleting = value)
+            )
         }
     }
 

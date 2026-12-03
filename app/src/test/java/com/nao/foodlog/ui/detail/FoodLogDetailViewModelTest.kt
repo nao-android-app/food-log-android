@@ -32,6 +32,9 @@ class FoodLogDetailViewModelTest {
 
     private val foodLogId = 1L
 
+    private fun currentContentState() = viewModel.uiState.value.contentState
+            as FoodLogDetailContentState.Content
+
     @Before
     fun setup() {
         repository = FakeFoodLogRepository()
@@ -131,16 +134,16 @@ class FoodLogDetailViewModelTest {
     }
 
     @Test
-    fun 存在しないIDを削除した場合_DeleteFailedイベントを送信する() = runTest {
+    fun 記録が存在しない場合_削除処理を実行しない() = runTest {
         viewModel = FoodLogDetailViewModel(repository, 999L)
 
-        val event = async(start = CoroutineStart.UNDISPATCHED) {
-            viewModel.events.first()
+        viewModel.uiState.first {
+            it.contentState == FoodLogDetailContentState.NotFound
         }
 
         viewModel.deleteFoodLog()
 
-        assertEquals(FoodLogDetailEvent.DeleteFailed, event.await())
+        assertEquals(0, repository.deleteCallCount)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -151,7 +154,7 @@ class FoodLogDetailViewModelTest {
         viewModel.deleteFoodLog()
         runCurrent()
 
-        assertTrue(viewModel.uiState.value.isDeleting)
+        assertTrue(currentContentState().isDeleting)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -163,28 +166,31 @@ class FoodLogDetailViewModelTest {
         viewModel.deleteFoodLog()
         runCurrent()
 
-        assertTrue(viewModel.uiState.value.isDeleting)
+        assertTrue(currentContentState().isDeleting)
 
         repository.deleteGate?.complete(Unit)
         advanceUntilIdle()
 
-        assertFalse(viewModel.uiState.value.isDeleting)
+        assertFalse(currentContentState().isDeleting)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun 削除成功後にisDeletingがfalseに戻る() = runTest {
+    fun 削除成功後にNotFoundになる() = runTest {
         repository.deleteGate = CompletableDeferred()
 
         viewModel.deleteFoodLog()
         runCurrent()
 
-        assertTrue(viewModel.uiState.value.isDeleting)
+        assertTrue(currentContentState().isDeleting)
 
         repository.deleteGate?.complete(Unit)
         advanceUntilIdle()
 
-        assertFalse(viewModel.uiState.value.isDeleting)
+        assertEquals(
+            FoodLogDetailContentState.NotFound,
+            viewModel.uiState.value.contentState
+        )
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

@@ -7,6 +7,7 @@ sealed interface FoodLogDetailContentState {
     data object NotFound : FoodLogDetailContentState
     data object Error : FoodLogDetailContentState
     data class Content(
-        val foodLog: FoodLogUiModel
+        val foodLog: FoodLogUiModel,
+        val isDeleting: Boolean = false
     ) : FoodLogDetailContentState
 }

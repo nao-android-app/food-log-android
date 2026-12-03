@@ -198,7 +198,7 @@ fun FoodLogDetailScreen(
         },
         contentWindowInsets = WindowInsets.safeDrawing
     ) { innerPadding ->
-        when (val state = uiState.contentState) {
+        when (uiState.contentState) {
             FoodLogDetailContentState.Loading -> {
                 LoadingContent(
                     modifier = Modifier.padding(innerPadding)
@@ -225,8 +225,7 @@ fun FoodLogDetailScreen(
 
             is FoodLogDetailContentState.Content -> {
                 FoodLogDetailContent(
-                    foodLog = state.foodLog,
-                    isDeleting = uiState.isDeleting,
+                    contentState = uiState.contentState,
                     onDeleteClick = {
                         showDeleteDialog = true
                     },
@@ -251,8 +250,7 @@ fun FoodLogDetailScreen(
 
 @Composable
 private fun FoodLogDetailContent(
-    foodLog: FoodLogUiModel,
-    isDeleting: Boolean,
+    contentState: FoodLogDetailContentState.Content,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -267,11 +265,11 @@ private fun FoodLogDetailContent(
         )
     ) {
         FoodLogDetailCard(
-            foodLog = foodLog
+            foodLog = contentState.foodLog
         )
 
         DeleteFoodLogButton(
-            isDeleting = isDeleting,
+            isDeleting = contentState.isDeleting,
             onClick = onDeleteClick
         )
     }

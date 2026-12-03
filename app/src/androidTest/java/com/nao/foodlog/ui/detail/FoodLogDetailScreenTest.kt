@@ -184,7 +184,11 @@ class FoodLogDetailScreenTest {
 
     @Test
     fun 削除中は削除ボタンが無効になる() {
-        setContent(isDeleting = true)
+        val content = FoodLogDetailContentState.Content(
+            foodLog = createFoodLogUiModel(),
+            isDeleting = true
+        )
+        setContent(contentState = content)
 
         composeTestRule
             .onNodeWithText("削除中…")
@@ -197,7 +201,6 @@ class FoodLogDetailScreenTest {
             FoodLogDetailContentState.Content(
                 createFoodLogUiModel()
             ),
-        isDeleting: Boolean = false,
         onBackClick: () -> Unit = {},
         onEditClick: () -> Unit = {},
         onDeleteClick: () -> Unit = {}
@@ -206,8 +209,7 @@ class FoodLogDetailScreenTest {
             FoodLogTheme {
                 FoodLogDetailScreen(
                     uiState = FoodLogDetailUiState(
-                        contentState = contentState,
-                        isDeleting = isDeleting
+                        contentState = contentState
                     ),
                     onBackClick = onBackClick,
                     onEditClick = onEditClick,
