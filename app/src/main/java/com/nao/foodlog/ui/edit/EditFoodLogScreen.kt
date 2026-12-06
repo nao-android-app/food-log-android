@@ -13,13 +13,13 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -72,24 +72,37 @@ fun EditFoodLogRoute(
     )
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val saveFailedMessage = stringResource(R.string.edit_food_log_update_failed)
+
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                EditFoodLogEvent.Updated -> onUpdated()
+                EditFoodLogEvent.UpdateFailed -> {
+                    snackbarHostState.showSnackbar(saveFailedMessage)
+                }
+            }
+        }
+    }
+
     EditFoodLogScreen(
-        uiState = uiState,
-        onStoreNameChanged = {},
-        onCategorySelected = {},
-        onVisitDateChanged = {},
-        onRatingChanged = {},
-        onMemoChanged = {},
-        onUpdateClick = {},
+        contentState = uiState,
+        onStoreNameChanged = viewModel::onStoreNameChanged,
+        onCategorySelected = viewModel::onCategorySelected,
+        onVisitDateChanged = viewModel::onVisitDateChanged,
+        onRatingChanged = viewModel::onRatingChanged,
+        onMemoChanged = viewModel::onMemoChanged,
+        onUpdateClick = viewModel::saveChanges,
         onBackClick = onBackClick,
-        snackbarHostState = remember { SnackbarHostState() },
+        snackbarHostState = snackbarHostState,
         modifier = modifier
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditFoodLogScreen(
-    uiState: EditFoodLogUiState,
+    contentState: EditFoodLogUiState,
     onStoreNameChanged: (String) -> Unit,
     onCategorySelected: (CategoryType?) -> Unit,
     onVisitDateChanged: (Long?) -> Unit,
@@ -118,7 +131,7 @@ fun EditFoodLogScreen(
         },
         contentWindowInsets = WindowInsets.safeDrawing
     ) { innerPadding ->
-        when (uiState.contentState) {
+        when (contentState.contentState) {
             EditFoodLogContentState.Loading -> {
                 LoadingContent(
                     modifier = Modifier.padding(innerPadding)
@@ -127,7 +140,7 @@ fun EditFoodLogScreen(
 
             is EditFoodLogContentState.Content -> {
                 EditFoodLogContent(
-                    contentState = uiState.contentState,
+                    contentState = contentState.contentState,
                     onStoreNameChanged = onStoreNameChanged,
                     onCategorySelected = onCategorySelected,
                     onVisitDateChanged = onVisitDateChanged,
@@ -289,7 +302,7 @@ private fun EditFoodLogScreenPreviewContent(
 ) {
     FoodLogTheme {
         EditFoodLogScreen(
-            uiState = EditFoodLogUiState(contentState),
+            contentState = EditFoodLogUiState(contentState),
             onStoreNameChanged = {},
             onCategorySelected = {},
             onVisitDateChanged = {},

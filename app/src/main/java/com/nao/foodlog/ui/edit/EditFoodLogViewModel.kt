@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nao.foodlog.data.local.entity.FoodLog
 import com.nao.foodlog.data.repository.FoodLogRepository
+import com.nao.foodlog.data.search.normalizeSearchQuery
 import com.nao.foodlog.ui.mapper.toEditContentState
+import com.nao.foodlog.ui.model.CategoryType
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -59,7 +61,7 @@ class EditFoodLogViewModel(
                 // 記録が削除されている場合はNotFoundにする
                 foodLog == null -> EditFoodLogContentState.NotFound
 
-                // 初回取得時やNotFoundから復帰した場合はDBの値を反映する
+                // 初回取得時やNotFound・Errorから復帰した場合はDBの値を反映する
                 currentContent == null -> foodLog.toEditContentState()
 
                 // 編集中の入力値をDBの再取得によって上書きしない
@@ -70,18 +72,33 @@ class EditFoodLogViewModel(
         }
     }
 
-    fun saveChanges(foodLog: FoodLog) {
+    fun saveChanges() {
         val contentState = uiState.value.contentState as?
                 EditFoodLogContentState.Content ?: return
         if (contentState.isUpdating) return
+        // 店舗名のバリデーション
+        if (contentState.storeName.isBlank()) {
+            updateContent { copy(showValidationError = true) }
+            return
+        }
+
+        val selectedDate = contentState.selectedDate ?: return
+        val foodLog = FoodLog(
+            id = foodLogId,
+            storeName = contentState.storeName,
+            normalizedStoreName = normalizeSearchQuery(contentState.storeName),
+            category = contentState.selectedCategory?.name,
+            visitDate = selectedDate,
+            rating = contentState.rating,
+            memo = contentState.memo
+        )
 
         setUpdating(true)
 
         viewModelScope.launch {
             try {
-                // 編集対象のIDを維持して更新する
-                val updatedFoodLog = foodLog.copy(id = foodLogId)
-                val updatedCount = repository.update(updatedFoodLog)
+                val updatedCount = repository.update(foodLog)
+
                 if (updatedCount > 0) {
                     _events.emit(EditFoodLogEvent.Updated)
                 } else {
@@ -98,13 +115,40 @@ class EditFoodLogViewModel(
     }
 
     private fun setUpdating(value: Boolean) {
+        updateContent { copy(isUpdating = value) }
+    }
+
+    fun onStoreNameChanged(value: String) {
+        updateContent { copy(storeName = value) }
+    }
+
+    fun onCategorySelected(value: CategoryType?) {
+        updateContent { copy(selectedCategory = value) }
+    }
+
+    fun onVisitDateChanged(value: Long?) {
+        updateContent { copy(selectedDate = value) }
+    }
+
+    fun onRatingChanged(value: Int) {
+        updateContent { copy(rating = value) }
+    }
+
+    fun onMemoChanged(value: String) {
+        updateContent { copy(memo = value) }
+    }
+
+    private fun updateContent(
+        transform: EditFoodLogContentState.Content.() ->
+        EditFoodLogContentState.Content
+    ) {
         _uiState.update { currentState ->
             val contentState =
                 currentState.contentState as? EditFoodLogContentState.Content
                     ?: return@update currentState
 
             currentState.copy(
-                contentState = contentState.copy(isUpdating = value)
+                contentState = contentState.transform()
             )
         }
     }
