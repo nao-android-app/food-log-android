@@ -21,4 +21,7 @@ class FoodLogRepositoryImpl(
 
     override suspend fun delete(id: Long): Int =
         foodLogDao.deleteById(id)
+
+    override suspend fun update(foodLog: FoodLog): Int =
+        foodLogDao.update(foodLog)
 }

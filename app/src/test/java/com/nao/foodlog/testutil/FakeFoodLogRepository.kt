@@ -16,6 +16,7 @@ class FakeFoodLogRepository : FoodLogRepository {
     var shouldFailOnInsert = false
     var shouldFailOnGetById = false
     var shouldFailOnDelete = false
+    var shouldFailOnUpdate = false
 
     // 削除処理の完了タイミングをテストから制御する
     var deleteGate: CompletableDeferred<Unit>? = null
@@ -38,8 +39,6 @@ class FakeFoodLogRepository : FoodLogRepository {
         foodLogs.value += foodLog.copy(id = lastGeneratedId)
     }
 
-    override fun getAll(): Flow<List<FoodLog>> = foodLogs
-
     override fun search(query: String): Flow<List<FoodLog>> =
         foodLogs.map { foodLogs ->
             if (query.isEmpty()) {
@@ -50,6 +49,8 @@ class FakeFoodLogRepository : FoodLogRepository {
                 }
             }
         }
+
+    override fun getAll(): Flow<List<FoodLog>> = foodLogs
 
     override fun getById(id: Long): Flow<FoodLog?> =
         if (shouldFailOnGetById) {
@@ -78,6 +79,23 @@ class FakeFoodLogRepository : FoodLogRepository {
         foodLogs.value = updatedFoodLogs
 
         return deletedCount
+    }
+
+    override suspend fun update(foodLog: FoodLog): Int {
+        if (shouldFailOnUpdate) {
+            throw IllegalStateException()
+        }
+
+        val currentFoodLogs = foodLogs.value
+        val index = currentFoodLogs.indexOfFirst { it.id == foodLog.id }
+
+        if (index == -1) return 0
+
+        foodLogs.value = currentFoodLogs.toMutableList().apply {
+            this[index] = foodLog
+        }
+
+        return 1
     }
 
     fun setFoodLogs(foodLogs: List<FoodLog>) {
