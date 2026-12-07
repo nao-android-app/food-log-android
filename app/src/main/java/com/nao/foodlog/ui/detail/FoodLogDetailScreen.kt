@@ -24,7 +24,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -73,7 +72,10 @@ import com.nao.foodlog.ui.theme.spacing
 fun FoodLogDetailRoute(
     foodLogId: Long,
     onDeleted: () -> Unit,
+    onEditClick: () -> Unit,
     onBackClick: () -> Unit,
+    showUpdatedSnackbar: Boolean,
+    onUpdatedSnackbarShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -112,19 +114,24 @@ fun FoodLogDetailRoute(
         }
     }
 
+    val updatedMessage = stringResource(R.string.food_log_updated)
+    LaunchedEffect(showUpdatedSnackbar) {
+        if (showUpdatedSnackbar) {
+            snackbarHostState.showSnackbar(updatedMessage)
+            onUpdatedSnackbarShown()
+        }
+    }
+
     FoodLogDetailScreen(
         uiState = uiState,
         onBackClick = onBackClick,
-        onEditClick = {
-            // TODO: 編集機能は後続のコミットで実装
-        },
+        onEditClick = onEditClick,
         onDeleteClick = viewModel::deleteFoodLog,
         snackbarHostState = snackbarHostState,
         modifier = modifier
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FoodLogDetailScreen(
     uiState: FoodLogDetailUiState,

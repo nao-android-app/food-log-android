@@ -75,6 +75,7 @@
     <string name="edit_food_log_load_failed">記録の取得に失敗しました</string>
     <string name="update">更新</string>
     <string name="updating">更新中…</string>
+    <string name="food_log_updated">記録を更新しました</string>
     <string name="edit_food_log_update_failed">記録の更新に失敗しました</string>
 
 </resources>
