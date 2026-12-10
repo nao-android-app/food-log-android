@@ -126,7 +126,7 @@ class EditFoodLogViewModel(
         updateContent { copy(selectedCategory = value) }
     }
 
-    fun onVisitDateChanged(value: Long?) {
+    fun onVisitDateChanged(value: Long) {
         updateContent { copy(selectedDate = value) }
     }
 

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -45,7 +44,6 @@ import com.nao.foodlog.ui.model.CategoryType
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.ThemePreview
 import com.nao.foodlog.ui.theme.spacing
-import com.nao.foodlog.ui.util.formatDate
 
 @Composable
 fun AddFoodLogRoute(
@@ -88,13 +86,12 @@ fun AddFoodLogRoute(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddFoodLogScreen(
     uiState: AddFoodLogUiState,
     onStoreNameChanged: (String) -> Unit,
     onCategorySelected: (CategoryType?) -> Unit,
-    onVisitDateChanged: (Long?) -> Unit,
+    onVisitDateChanged: (Long) -> Unit,
     onRatingChanged: (Int) -> Unit,
     onMemoChanged: (String) -> Unit,
     onSaveClick: () -> Unit,
@@ -138,13 +135,12 @@ private fun AddFoodLogContent(
     uiState: AddFoodLogUiState,
     onStoreNameChanged: (String) -> Unit,
     onCategorySelected: (CategoryType?) -> Unit,
-    onVisitDateChanged: (Long?) -> Unit,
+    onVisitDateChanged: (Long) -> Unit,
     onRatingChanged: (Int) -> Unit,
     onMemoChanged: (String) -> Unit,
     onSaveClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val visitDate = uiState.selectedDate?.let(::formatDate).orEmpty()
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(MaterialTheme.spacing.lg),
@@ -206,7 +202,7 @@ private fun AddFoodLogContent(
 
         item {
             VisitDateField(
-                visitDate = visitDate,
+                visitDate = uiState.selectedDate,
                 onDateSelected = onVisitDateChanged
             )
         }
@@ -271,6 +267,7 @@ private fun AddFoodLogScreenValidationErrorPreview() {
     FoodLogTheme {
         AddFoodLogScreen(
             uiState = AddFoodLogUiState(
+                selectedDate = System.currentTimeMillis(),
                 showValidationError = true
             ),
             onStoreNameChanged = {},

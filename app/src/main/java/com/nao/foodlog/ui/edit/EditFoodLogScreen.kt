@@ -46,7 +46,6 @@ import com.nao.foodlog.ui.model.CategoryType
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import com.nao.foodlog.ui.theme.ThemePreview
 import com.nao.foodlog.ui.theme.spacing
-import com.nao.foodlog.ui.util.formatDate
 
 @Composable
 fun EditFoodLogRoute(
@@ -105,7 +104,7 @@ fun EditFoodLogScreen(
     contentState: EditFoodLogUiState,
     onStoreNameChanged: (String) -> Unit,
     onCategorySelected: (CategoryType?) -> Unit,
-    onVisitDateChanged: (Long?) -> Unit,
+    onVisitDateChanged: (Long) -> Unit,
     onRatingChanged: (Int) -> Unit,
     onMemoChanged: (String) -> Unit,
     onUpdateClick: () -> Unit,
@@ -177,14 +176,12 @@ private fun EditFoodLogContent(
     contentState: EditFoodLogContentState.Content,
     onStoreNameChanged: (String) -> Unit,
     onCategorySelected: (CategoryType?) -> Unit,
-    onVisitDateChanged: (Long?) -> Unit,
+    onVisitDateChanged: (Long) -> Unit,
     onRatingChanged: (Int) -> Unit,
     onMemoChanged: (String) -> Unit,
     onUpdateClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val visitDate = contentState.selectedDate?.let(::formatDate).orEmpty()
-
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(MaterialTheme.spacing.lg),
@@ -261,7 +258,7 @@ private fun EditFoodLogContent(
 
         item {
             VisitDateField(
-                visitDate = visitDate,
+                visitDate = contentState.selectedDate,
                 onDateSelected = onVisitDateChanged
             )
         }
@@ -334,6 +331,7 @@ private fun EditFoodLogScreenPreview() {
 private fun EditFoodLogScreenValidationErrorPreview() {
     EditFoodLogScreenPreviewContent(
         EditFoodLogContentState.Content(
+            selectedDate = System.currentTimeMillis(),
             showValidationError = true
         )
     )

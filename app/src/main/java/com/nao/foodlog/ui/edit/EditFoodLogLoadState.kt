@@ -8,7 +8,7 @@ sealed interface EditFoodLogContentState {
     data class Content(
         val storeName: String = "",
         val selectedCategory: CategoryType? = null,
-        val selectedDate: Long? = null,
+        val selectedDate: Long,
         val rating: Int = 0,
         val memo: String = "",
         val showValidationError: Boolean = false,

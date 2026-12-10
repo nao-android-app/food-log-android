@@ -44,7 +44,7 @@ class AddFoodLogViewModel(
         }
     }
 
-    fun updateVisitDate(value: Long?) {
+    fun updateVisitDate(value: Long) {
         _uiState.update {
             it.copy(selectedDate = value)
         }
