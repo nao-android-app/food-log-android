@@ -11,7 +11,9 @@ import com.nao.foodlog.navigation.HomeSnackbarEvent
 import com.nao.foodlog.testutil.createFoodLogUiModel
 import com.nao.foodlog.ui.add.AddFoodLogScreen
 import com.nao.foodlog.ui.add.AddFoodLogUiState
+import com.nao.foodlog.ui.detail.FoodLogDetailContentState
 import com.nao.foodlog.ui.detail.FoodLogDetailScreen
+import com.nao.foodlog.ui.detail.FoodLogDetailUiState
 import com.nao.foodlog.ui.home.HomeContentState
 import com.nao.foodlog.ui.home.HomeScreen
 import com.nao.foodlog.ui.home.HomeUiState
@@ -124,8 +126,11 @@ class SnackbarAccessibilityTest {
         composeTestRule.setContent {
             FoodLogTheme {
                 FoodLogDetailScreen(
-                    foodLog = createFoodLogUiModel(),
-                    isDeleting = false,
+                    uiState = FoodLogDetailUiState(
+                        contentState = FoodLogDetailContentState.Content(
+                            foodLog = createFoodLogUiModel()
+                        )
+                    ),
                     onBackClick = {},
                     onEditClick = {},
                     onDeleteClick = {},
