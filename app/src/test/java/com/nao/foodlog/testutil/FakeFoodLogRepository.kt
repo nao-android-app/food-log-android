@@ -20,9 +20,15 @@ class FakeFoodLogRepository : FoodLogRepository {
 
     // 削除処理の完了タイミングをテストから制御する
     var deleteGate: CompletableDeferred<Unit>? = null
-
     // 削除処理が呼び出された回数
     var deleteCallCount = 0
+        private set
+
+    // 保存処理の完了タイミングをテストから制御する
+    var updateGate: CompletableDeferred<Unit>? = null
+
+    // 保存処理が呼び出された回数
+    var updateCallCount = 0
         private set
 
     override suspend fun insert(foodLog: FoodLog) {
@@ -82,6 +88,9 @@ class FakeFoodLogRepository : FoodLogRepository {
     }
 
     override suspend fun update(foodLog: FoodLog): Int {
+        updateCallCount++
+
+        updateGate?.await()
         if (shouldFailOnUpdate) {
             throw IllegalStateException()
         }

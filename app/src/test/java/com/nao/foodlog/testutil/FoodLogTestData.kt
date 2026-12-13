@@ -3,7 +3,7 @@ package com.nao.foodlog.testutil
 import com.nao.foodlog.data.local.entity.FoodLog
 
 fun createFoodLog(
-    id: Long = 1L,
+    id: Long = 0L,
     storeName: String = "カフェ青空",
     normalizedStoreName: String = storeName,
     category: String? = "CAFE",

@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.nao.foodlog.data.local.entity.FoodLog
+import com.nao.foodlog.testutil.createFoodLog
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
@@ -111,7 +112,7 @@ class FoodLogDaoTest {
 
     @Test
     fun insert_カテゴリ未設定の場合_nullで保存される() = runTest {
-        dao.insert(createFoodLog())
+        dao.insert(createFoodLog(category = null))
 
         val result = dao.getAll().first()
 
@@ -197,19 +198,59 @@ class FoodLogDaoTest {
         assertEquals(0, deletedCount)
     }
 
-    private fun createFoodLog(
-        storeName: String = "カフェ青空",
-        normalizedStoreName: String = storeName,
-        category: String? = null,
-        visitDate: Long = 1L,
-        rating: Int = 4,
-        memo: String = ""
-    ) = FoodLog(
-        storeName = storeName,
-        normalizedStoreName = normalizedStoreName,
-        category = category,
-        visitDate = visitDate,
-        rating = rating,
-        memo = memo
-    )
+    @Test
+    fun update_指定したIDの記録を更新する() = runTest {
+        dao.insert(createFoodLog())
+
+        val original = dao.getAll().first().single()
+        val updated = original.copy(
+            storeName = "新しい店舗",
+            normalizedStoreName = "新シイ店舗",
+            category = "RESTAURANT",
+            visitDate = 100L,
+            rating = 5,
+            memo = "更新後のメモ"
+        )
+
+        val updatedCount = dao.update(updated)
+        val result = dao.getById(original.id).first()
+
+        assertEquals(1, updatedCount)
+        assertEquals(original.id, result?.id)
+        assertEquals(updated, result)
+    }
+
+    @Test
+    fun update_指定したIDの記録のみ更新する() = runTest {
+        dao.insert(createFoodLog())
+        dao.insert(createFoodLog(storeName = "喫茶こもれび"))
+
+        val foodLogs = dao.getAll().first()
+        val target = foodLogs.first {
+            it.storeName == "カフェ青空"
+        }
+
+        dao.update(target.copy(storeName = "新しい店舗"))
+
+        val result = dao.getAll().first()
+
+        assertEquals(2, result.size)
+        assertEquals(
+            "新しい店舗",
+            result.first { it.id == target.id }.storeName
+        )
+        assertEquals(
+            "喫茶こもれび",
+            result.first { it.id != target.id }.storeName
+        )
+    }
+
+    @Test
+    fun update_存在しないIDの場合_0を返す() = runTest {
+        val updatedCount = dao.update(
+            createFoodLog(id = 999L)
+        )
+
+        assertEquals(0, updatedCount)
+    }
 }

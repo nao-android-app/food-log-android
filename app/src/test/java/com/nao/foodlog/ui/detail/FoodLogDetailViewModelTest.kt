@@ -30,7 +30,7 @@ class FoodLogDetailViewModelTest {
     private lateinit var repository: FakeFoodLogRepository
     private lateinit var viewModel: FoodLogDetailViewModel
 
-    private val foodLogId = 1L
+    private val foodLogId = 0L
 
     private fun currentContentState() = viewModel.uiState.value.contentState
             as FoodLogDetailContentState.Content
@@ -210,5 +210,27 @@ class FoodLogDetailViewModelTest {
         advanceUntilIdle()
 
         assertEquals(1, repository.deleteCallCount)
+    }
+
+    @Test
+    fun 記録が更新された場合_最新の内容に更新される() = runTest {
+        viewModel.uiState.first {
+            it.contentState is FoodLogDetailContentState.Content
+        }
+
+        repository.update(
+            createFoodLog(
+                storeName = "更新後の店舗名"
+            )
+        )
+
+        val result = viewModel.uiState.first {
+            val content = it.contentState as? FoodLogDetailContentState.Content
+            content?.foodLog?.storeName == "更新後の店舗名"
+        }
+
+        val content = result.contentState as FoodLogDetailContentState.Content
+
+        assertEquals("更新後の店舗名", content.foodLog.storeName)
     }
 }

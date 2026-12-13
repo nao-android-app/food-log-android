@@ -100,7 +100,7 @@ fun HomeScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val snackbarMessage = when (snackbarEvent) {
-        HomeSnackbarEvent.Saved -> stringResource(R.string.food_log_saved)
+        HomeSnackbarEvent.Added -> stringResource(R.string.food_log_saved)
         HomeSnackbarEvent.Deleted -> stringResource(R.string.food_log_deleted)
         null -> null
     }

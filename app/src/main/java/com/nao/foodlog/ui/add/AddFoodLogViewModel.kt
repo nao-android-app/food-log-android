@@ -83,8 +83,7 @@ class AddFoodLogViewModel(
         if (state.storeNameError || state.isSaving) {
             return
         }
-
-        val selectedDate = state.selectedDate ?: return
+        
         updateSaving(true)
         viewModelScope.launch {
             try {
@@ -93,7 +92,7 @@ class AddFoodLogViewModel(
                         storeName = state.storeName,
                         normalizedStoreName = normalizeSearchQuery(state.storeName),
                         category = state.selectedCategory?.name,
-                        visitDate = selectedDate,
+                        visitDate = state.selectedDate,
                         rating = state.rating,
                         memo = state.memo
                     )

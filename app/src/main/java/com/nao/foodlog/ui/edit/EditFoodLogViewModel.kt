@@ -82,13 +82,12 @@ class EditFoodLogViewModel(
             return
         }
 
-        val selectedDate = contentState.selectedDate ?: return
         val foodLog = FoodLog(
             id = foodLogId,
             storeName = contentState.storeName,
             normalizedStoreName = normalizeSearchQuery(contentState.storeName),
             category = contentState.selectedCategory?.name,
-            visitDate = selectedDate,
+            visitDate = contentState.selectedDate,
             rating = contentState.rating,
             memo = contentState.memo
         )

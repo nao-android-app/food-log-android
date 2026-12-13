@@ -1,6 +1,6 @@
 package com.nao.foodlog.navigation
 
 enum class HomeSnackbarEvent {
-    Saved,
+    Added,
     Deleted
 }

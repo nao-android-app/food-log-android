@@ -47,7 +47,7 @@ fun AppNavHost() {
         composable(route = Screen.Add.route) {
             AddFoodLogRoute(
                 onSaved = {
-                    homeSnackbarEvent = HomeSnackbarEvent.Saved
+                    homeSnackbarEvent = HomeSnackbarEvent.Added
                     navController.popBackStack()
                 },
                 onBackClick = {
