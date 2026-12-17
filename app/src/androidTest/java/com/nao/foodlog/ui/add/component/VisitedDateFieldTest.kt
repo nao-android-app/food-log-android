@@ -6,9 +6,10 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import com.nao.foodlog.testutil.sampleVisitDateMillis
 import org.junit.Rule
 import org.junit.Test
 
@@ -18,18 +19,17 @@ class VisitDateFieldTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
-
     @Test
     fun 訪問日フィールド_Buttonロールとクリックアクションが設定される() {
         composeTestRule.setContent {
             VisitDateField(
-                visitDate = "2026/11/16",
+                visitDate = sampleVisitDateMillis(),
                 onDateSelected = {}
             )
         }
 
         composeTestRule
-            .onNodeWithContentDescription("訪問日：2026/11/16。")
+            .onNodeWithContentDescription("訪問日：2027/01/01")
             .assert(
                 SemanticsMatcher.expectValue(
                     SemanticsProperties.Role,
@@ -44,13 +44,13 @@ class VisitDateFieldTest {
     fun 訪問日フィールドをクリックした場合_DatePickerが表示される() {
         composeTestRule.setContent {
             VisitDateField(
-                visitDate = "2026/11/16",
+                visitDate = sampleVisitDateMillis(),
                 onDateSelected = {}
             )
         }
 
         composeTestRule
-            .onNodeWithContentDescription("訪問日：2026/11/16。")
+            .onNodeWithContentDescription("訪問日：2027/01/01")
             .performClick()
 
         composeTestRule

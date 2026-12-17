@@ -9,11 +9,15 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import com.nao.foodlog.navigation.HomeSnackbarEvent
 import com.nao.foodlog.testutil.createFoodLogUiModel
+import com.nao.foodlog.testutil.sampleVisitDateMillis
 import com.nao.foodlog.ui.add.AddFoodLogScreen
 import com.nao.foodlog.ui.add.AddFoodLogUiState
 import com.nao.foodlog.ui.detail.FoodLogDetailContentState
 import com.nao.foodlog.ui.detail.FoodLogDetailScreen
 import com.nao.foodlog.ui.detail.FoodLogDetailUiState
+import com.nao.foodlog.ui.edit.EditFoodLogContentState
+import com.nao.foodlog.ui.edit.EditFoodLogScreen
+import com.nao.foodlog.ui.edit.EditFoodLogUiState
 import com.nao.foodlog.ui.home.HomeContentState
 import com.nao.foodlog.ui.home.HomeScreen
 import com.nao.foodlog.ui.home.HomeUiState
@@ -28,7 +32,7 @@ class SnackbarAccessibilityTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun 保存成功時_SnackbarのLiveRegionがPoliteに設定される() {
+    fun 追加成功時_SnackbarのLiveRegionがPoliteに設定される() {
         composeTestRule.setContent {
             FoodLogTheme {
                 HomeScreen(
@@ -38,7 +42,7 @@ class SnackbarAccessibilityTest {
                     onFoodLogClick = {},
                     onAddClick = {},
                     onQueryChange = {},
-                    snackbarEvent = HomeSnackbarEvent.Saved,
+                    snackbarEvent = HomeSnackbarEvent.Added,
                     onSnackbarShown = {}
                 )
             }
@@ -48,25 +52,9 @@ class SnackbarAccessibilityTest {
         composeTestRule
             .onNodeWithText("記録を追加しました")
             .assertIsDisplayed()
-
+        
         // LiveRegionがPoliteに設定されている
-        composeTestRule
-            .onNode(
-                matcher = SemanticsMatcher
-                    .expectValue(
-                        SemanticsProperties.LiveRegion,
-                        LiveRegionMode.Polite
-                    )
-                    // Material3のSnackbar内部のSemanticsと区別するため、
-                    // PaneTitleが未設定のノードを取得する
-                    .and(
-                        SemanticsMatcher.keyNotDefined(
-                            SemanticsProperties.PaneTitle
-                        )
-                    ),
-                useUnmergedTree = true
-            )
-            .assertExists()
+        assertSnackbarHostIsPolite()
     }
 
     @Test
@@ -98,7 +86,9 @@ class SnackbarAccessibilityTest {
         composeTestRule.setContent {
             FoodLogTheme {
                 AddFoodLogScreen(
-                    uiState = AddFoodLogUiState(),
+                    uiState = AddFoodLogUiState(
+                        selectedDate = sampleVisitDateMillis()
+                    ),
                     onStoreNameChanged = {},
                     onCategorySelected = {},
                     onVisitDateChanged = {},
@@ -111,12 +101,7 @@ class SnackbarAccessibilityTest {
             }
         }
 
-        composeTestRule
-            .onNode(
-                matcher = politeSnackbarHostMatcher(),
-                useUnmergedTree = true
-            )
-            .assertExists()
+        assertSnackbarHostIsPolite()
     }
 
     @Test
@@ -139,12 +124,35 @@ class SnackbarAccessibilityTest {
             }
         }
 
-        composeTestRule
-            .onNode(
-                matcher = politeSnackbarHostMatcher(),
-                useUnmergedTree = true
-            )
-            .assertExists()
+        assertSnackbarHostIsPolite()
+    }
+
+    @Test
+    fun 編集画面のSnackbarHostのLiveRegionがPoliteに設定される() {
+        val snackbarHostState = SnackbarHostState()
+
+        composeTestRule.setContent {
+            FoodLogTheme {
+                EditFoodLogScreen(
+                    contentState = EditFoodLogUiState(
+                        EditFoodLogContentState.Content(
+                            storeName = "カフェ青空",
+                            selectedDate = sampleVisitDateMillis()
+                        )
+                    ),
+                    onStoreNameChanged = {},
+                    onCategorySelected = {},
+                    onVisitDateChanged = {},
+                    onRatingChanged = {},
+                    onMemoChanged = {},
+                    onUpdateClick = {},
+                    onBackClick = {},
+                    snackbarHostState = snackbarHostState
+                )
+            }
+        }
+
+        assertSnackbarHostIsPolite()
     }
 
     private fun politeSnackbarHostMatcher() =
@@ -153,9 +161,20 @@ class SnackbarAccessibilityTest {
                 SemanticsProperties.LiveRegion,
                 LiveRegionMode.Polite
             )
+            // Material3のSnackbar内部のSemanticsと区別するため、
+            // PaneTitleが未設定のノードを取得する
             .and(
                 SemanticsMatcher.keyNotDefined(
                     SemanticsProperties.PaneTitle
                 )
             )
+
+    private fun assertSnackbarHostIsPolite() {
+        composeTestRule
+            .onNode(
+                matcher = politeSnackbarHostMatcher(),
+                useUnmergedTree = true
+            )
+            .assertExists()
+    }
 }

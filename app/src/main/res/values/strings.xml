@@ -33,20 +33,25 @@
     <string name="search_clear_content_description">検索条件をクリア</string>
     <string name="no_search_result">該当する店舗がありません</string>
 
-    <!-- AddFoodLogScreen -->
-    <string name="add_food_log_title">記録を追加</string>
+
+    <!-- Common -->
+    <string name="back">戻る</string>
+    <string name="cancel">キャンセル</string>
     <string name="store_name">店舗名（必須）</string>
     <string name="store_name_placeholder">例：メトロコーヒー 新宿店</string>
     <string name="store_name_required">店舗名を入力してください</string>
     <string name="category">カテゴリ</string>
     <string name="visit_date">訪問日</string>
-    <string name="visit_date_field_description">訪問日：%1$s。</string>
+    <string name="visit_date_field_description">訪問日：%1$s</string>
     <string name="visit_date_field_select">日付を選択する</string>
     <string name="rating">評価</string>
     <string name="rating_star">評価を%1$d / 5に設定</string>
     <string name="memo">メモ</string>
     <string name="memo_placeholder">メモを入力</string>
     <string name="save">保存</string>
+
+    <!-- AddFoodLogScreen -->
+    <string name="add_food_log_title">記録を追加</string>
     <string name="saving">保存中…</string>
     <string name="food_log_saved">記録を追加しました</string>
     <string name="food_log_save_failed">保存に失敗しました</string>
@@ -64,7 +69,13 @@
     <string name="food_log_delete_failed">削除に失敗しました</string>
     <string name="deleting">削除中…</string>
 
-    <!-- Common -->
-    <string name="back">戻る</string>
-    <string name="cancel">キャンセル</string>
+    <!-- EditFoodLogScreen -->
+    <string name="edit_food_log_title">記録を編集</string>
+    <string name="edit_food_log_not_found">編集する記録が見つかりません</string>
+    <string name="edit_food_log_load_failed">記録の取得に失敗しました</string>
+    <string name="update">更新</string>
+    <string name="updating">更新中…</string>
+    <string name="food_log_updated">記録を更新しました</string>
+    <string name="edit_food_log_update_failed">記録の更新に失敗しました</string>
+
 </resources>

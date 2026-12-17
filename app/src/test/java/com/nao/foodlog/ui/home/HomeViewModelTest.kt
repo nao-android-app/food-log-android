@@ -191,6 +191,35 @@ class HomeViewModelTest {
         assertEquals("カフェ青空", foodLogs.first().storeName)
     }
 
+    @Test
+    fun 記録が更新された場合_一覧にも最新の内容が反映される() = runTest {
+        repository.setFoodLogs(
+            listOf(createFoodLog(id = 1L))
+        )
+
+        viewModel.uiState.first {
+            it.contentState is HomeContentState.Content
+        }
+
+        repository.update(
+            createFoodLog(
+                id = 1L,
+                storeName = "更新後の店舗名"
+            )
+        )
+
+        val result = viewModel.uiState.first {
+            val content = it.contentState as? HomeContentState.Content
+            content?.foodLogs?.any { foodLog ->
+                foodLog.storeName == "更新後の店舗名"
+            } == true
+        }
+
+        val content = result.contentState as HomeContentState.Content
+
+        assertEquals("更新後の店舗名", content.foodLogs.first().storeName)
+    }
+
     private fun insertSampleFoodLogs() {
         repository.setFoodLogs(
             listOf(

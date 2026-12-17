@@ -19,14 +19,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,7 +51,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -62,6 +58,7 @@ import com.nao.foodlog.R
 import com.nao.foodlog.data.local.AppDatabase
 import com.nao.foodlog.data.repository.FoodLogRepositoryImpl
 import com.nao.foodlog.ui.component.CategoryChip
+import com.nao.foodlog.ui.component.FoodLogTopAppBar
 import com.nao.foodlog.ui.component.LoadingContent
 import com.nao.foodlog.ui.component.MessageContent
 import com.nao.foodlog.ui.component.RatingIndicator
@@ -75,7 +72,10 @@ import com.nao.foodlog.ui.theme.spacing
 fun FoodLogDetailRoute(
     foodLogId: Long,
     onDeleted: () -> Unit,
+    onEditClick: () -> Unit,
     onBackClick: () -> Unit,
+    showUpdatedSnackbar: Boolean,
+    onUpdatedSnackbarShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -114,19 +114,24 @@ fun FoodLogDetailRoute(
         }
     }
 
+    val updatedMessage = stringResource(R.string.food_log_updated)
+    LaunchedEffect(showUpdatedSnackbar) {
+        if (showUpdatedSnackbar) {
+            snackbarHostState.showSnackbar(updatedMessage)
+            onUpdatedSnackbarShown()
+        }
+    }
+
     FoodLogDetailScreen(
         uiState = uiState,
         onBackClick = onBackClick,
-        onEditClick = {
-            // TODO: 編集機能は後続のコミットで実装
-        },
+        onEditClick = onEditClick,
         onDeleteClick = viewModel::deleteFoodLog,
         snackbarHostState = snackbarHostState,
         modifier = modifier
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FoodLogDetailScreen(
     uiState: FoodLogDetailUiState,
@@ -153,30 +158,12 @@ fun FoodLogDetailScreen(
             )
         },
         topBar = {
-            CenterAlignedTopAppBar(
-                modifier = Modifier.padding(horizontal = MaterialTheme.spacing.sm),
-                title = {
-                    Text(
-                        text = stringResource(R.string.food_log_detail_title),
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Medium
-                    )
-                },
-                navigationIcon = {
-                    val backDescription = stringResource(R.string.back)
-                    IconButton(
-                        onClick = onBackClick,
-                        modifier = Modifier.semantics {
-                            contentDescription = backDescription
-                        }
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(32.dp),
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = null
-                        )
-                    }
-                },
+            FoodLogTopAppBar(
+                title = stringResource(R.string.food_log_detail_title),
+                onBackClick = onBackClick,
+                modifier = Modifier.padding(
+                    horizontal = MaterialTheme.spacing.sm
+                ),
                 actions = {
                     foodLog?.let {
                         val editDescription = stringResource(R.string.food_log_edit)

@@ -22,16 +22,21 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import com.nao.foodlog.R
 import com.nao.foodlog.ui.common.accessibleClickable
+import com.nao.foodlog.ui.util.formatDate
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
 
 @Composable
 fun VisitDateField(
-    visitDate: String,
-    onDateSelected: (Long?) -> Unit
+    visitDate: Long,
+    onDateSelected: (Long) -> Unit
 ) {
+    val formattedDate = formatDate(visitDate)
     var showDatePicker by remember { mutableStateOf(false) }
 
     CommonOutlinedTextField(
-        value = visitDate,
+        value = formattedDate,
         onValueChange = {},
         label = stringResource(R.string.visit_date),
         modifier = Modifier
@@ -51,7 +56,7 @@ fun VisitDateField(
             .accessibleClickable(
                 contentDescription = stringResource(
                     R.string.visit_date_field_description,
-                    visitDate
+                    formattedDate
                 ),
                 onClickLabel = stringResource(
                     R.string.visit_date_field_select
@@ -68,14 +73,18 @@ fun VisitDateField(
     )
 
     if (showDatePicker) {
-        val datePickerState = rememberDatePickerState()
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = toDatePickerMillis(visitDate)
+        )
 
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        onDateSelected(datePickerState.selectedDateMillis)
+                        datePickerState.selectedDateMillis?.let {
+                            onDateSelected(it)
+                        }
                         showDatePicker = false
                     }
                 ) {
@@ -96,3 +105,15 @@ fun VisitDateField(
         }
     }
 }
+
+/**
+ * アプリ内の日付（システムタイムゾーンの0時）を、
+ * DatePickerが扱うUTC基準のミリ秒に変換する。
+ */
+private fun toDatePickerMillis(visitDate: Long) =
+    Instant.ofEpochMilli(visitDate)
+        .atZone(ZoneId.systemDefault())
+        .toLocalDate()
+        .atStartOfDay(ZoneOffset.UTC)
+        .toInstant()
+        .toEpochMilli()
