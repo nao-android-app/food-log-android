@@ -16,15 +16,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import com.nao.foodlog.testutil.sampleVisitDateMillis
+import com.nao.foodlog.testutil.toLocalDate
 import com.nao.foodlog.ui.model.CategoryType
 import com.nao.foodlog.ui.theme.FoodLogTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 
 @Suppress("NonAsciiCharacters")
 class EditFoodLogScreenTest {
@@ -54,7 +53,7 @@ class EditFoodLogScreenTest {
 
         // 訪問日
         composeTestRule
-            .onNodeWithContentDescription("訪問日：2027/01/01")
+            .onNodeWithText("2027/01/01")
             .assertIsDisplayed()
 
         // 評価
@@ -152,7 +151,7 @@ class EditFoodLogScreenTest {
 
         // 訪問日フィールドをタップ
         composeTestRule
-            .onNodeWithContentDescription("訪問日：2027/01/01")
+            .onNodeWithText("2027/01/01")
             .performClick()
 
         composeTestRule
@@ -171,9 +170,7 @@ class EditFoodLogScreenTest {
         assertNotNull(changedDate)
         assertEquals(
             LocalDate.of(2027, 1, 15),
-            Instant.ofEpochMilli(changedDate!!)
-                .atZone(ZoneId.systemDefault())
-                .toLocalDate()
+            toLocalDate(changedDate!!)
         )
     }
 
