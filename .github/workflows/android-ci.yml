@@ -54,3 +54,13 @@ jobs:
           profile: pixel_5
           disable-animations: true
           script: ./gradlew connectedDebugAndroidTest
+
+      - name: Upload Instrumented Test Results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: instrumented-test-results
+          path: |
+            app/build/reports/androidTests/connected/debug/
+            app/build/outputs/androidTest-results/connected/debug/
+          if-no-files-found: warn
