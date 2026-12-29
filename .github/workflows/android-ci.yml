@@ -53,7 +53,19 @@ jobs:
           arch: x86_64
           profile: pixel_5
           disable-animations: true
-          script: ./gradlew connectedDebugAndroidTest
+          script: |
+            ./gradlew installDebug
+            
+            # Instrumented Testで日本語のDatePickerを表示するため、アプリのロケールを設定
+            adb shell cmd locale set-app-locales com.nao.foodlog --locales ja-JP
+            
+            # 設定結果をCIログに出力
+            adb shell cmd locale get-app-locales com.nao.foodlog
+            
+            # ロケール設定を反映するため、アプリを停止
+            adb shell am force-stop com.nao.foodlog
+            
+            ./gradlew connectedDebugAndroidTest
 
       - name: Upload Instrumented Test Results
         if: always()
