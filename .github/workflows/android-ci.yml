@@ -12,7 +12,7 @@ jobs:
   build-and-test:
     name: Build, Test and Lint
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Checkout
@@ -22,7 +22,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
@@ -38,3 +38,41 @@ jobs:
 
       - name: Lint
         run: ./gradlew lintDebug
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run Instrumented Tests
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: '37.0'
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: |
+            ./gradlew installDebug
+            
+            # Instrumented Testで日本語のDatePickerを表示するため、アプリのロケールを設定
+            adb shell cmd locale set-app-locales com.nao.foodlog --locales ja-JP
+            
+            # 設定結果をCIログに出力
+            adb shell cmd locale get-app-locales com.nao.foodlog
+            
+            # ロケール設定を反映するため、アプリを停止
+            adb shell am force-stop com.nao.foodlog
+            
+            ./gradlew connectedDebugAndroidTest
+
+      - name: Upload Instrumented Test Results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: instrumented-test-results
+          path: |
+            app/build/reports/androidTests/connected/debug/
+            app/build/outputs/androidTest-results/connected/debug/
+          if-no-files-found: warn
